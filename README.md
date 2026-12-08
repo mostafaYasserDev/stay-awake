@@ -89,13 +89,19 @@ gnome-extensions enable stay-awake@mostafayasserdev
 
 ### طريقة ج: التحميل من GitHub Releases
 
-بعد نشر release:
+**Published:** [`v0.1.0`](https://github.com/mostafaYasserDev/stay-awake/releases/tag/v0.1.0).  
+**Asset:** [`stay-awake@mostafayasserdev.shell-extension.zip`](https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.0/stay-awake%40mostafayasserdev.shell-extension.zip).
 
-1. حمّل `stay-awake@mostafayasserdev.shell-extension.zip`.
-2. `gnome-extensions install ... --force`.
-3. `glib-compile-schemas .../schemas`.
-4. أعد تشغيل GNOME Shell أو logout/login.
-5. `gnome-extensions enable stay-awake@mostafayasserdev`.
+```sh
+wget -O stay-awake@mostafayasserdev.shell-extension.zip \
+  'https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.0/stay-awake%40mostafayasserdev.shell-extension.zip'
+
+gnome-extensions install stay-awake@mostafayasserdev.shell-extension.zip --force
+glib-compile-schemas "$HOME/.local/share/gnome-shell/extensions/stay-awake@mostafayasserdev/schemas"
+```
+
+1. أعد تشغيل GNOME Shell أو logout/login.
+2. `gnome-extensions enable stay-awake@mostafayasserdev`.
 
 إذا لم يظهر الخيار:
 
