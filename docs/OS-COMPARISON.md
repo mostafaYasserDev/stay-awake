@@ -32,15 +32,23 @@
 - ضبط قيم `sleep-inactive-*-type=nothing`.
 - ضبط `lid-close-ac-action=nothing`.
 - ضبط `lid-close-battery-action=nothing`.
-- إعادة تطبيق `PowerSaveMode=OFF` عند `PowerSaveMode` أو `WakeUpScreen`.
+- `screen-mode`:
+  - `screen-off` `PowerSaveMode=OFF`, keyboard backlight إن كان مفعّلًا.
+  - `screen-on` `PowerSaveMode=ON`, `idle`.
+  - `unchanged`.
+- `mode=always` / `mode=timed`, `duration-minutes`, `show-panel-icon`.
+- إعادة تطبيق `PowerSaveMode` عند `PowerSaveMode` أو `WakeUpScreen`.
 - `screen lock` لا يُعطل؛ الشاشة يمكن أن تكون مطفية والجلسة مقفولة.
-- `idle` inhibitor **غير** مفعّل حتى تبقى ميزة إطفاء الشاشة.
+- `idle` inhibitor مفعّل فقط في `screen-on`; في `screen-off` لا نمنع إطفاء الشاشة.
 - `recovery` في `~/.cache/stay-awake/recovery.json`.
 - `original state` يُستعاد عند `disable`, `cancel`, `timeout` الداخلي إن وُجد، فشل التفعيل، `Extension.disable`.
 - `PowerSaveMode` يستعيد القيمة السابقة، وليس يفترض `ON=0`.
 - `keyboard` يستعيد القيمة السابقة إن كانت متاحة.
 - `GNOME` preferences:
-  - `screen-off`
+  - `screen-mode`
+  - `mode`
+  - `duration-minutes`
+  - `show-panel-icon`
   - `keyboard-backlight-off`
   - `inhibit-shutdown`
   - `inhibit-lid`

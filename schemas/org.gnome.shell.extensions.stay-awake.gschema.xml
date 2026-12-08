@@ -4,7 +4,41 @@
     <key name="enabled" type="b">
       <default>false</default>
       <summary>Mode enabled</summary>
-      <description>Keep the computer awake while turning the screen off.</description>
+      <description>Keep the computer awake; screen policy depends on screen-mode.</description>
+    </key>
+
+    <key name="show-panel-icon" type="b">
+      <default>true</default>
+      <summary>Show panel icon</summary>
+      <description>Show an icon in GNOME Quick Settings panel on the right.</description>
+    </key>
+
+    <key name="mode" type="s">
+      <default>'always'</default>
+      <summary>Duration mode</summary>
+      <description>always stays until disabled; timed disables automatically after duration-minutes.</description>
+      <choices>
+        <choice value="always"/>
+        <choice value="timed"/>
+      </choices>
+    </key>
+
+    <key name="duration-minutes" type="i">
+      <default>30</default>
+      <summary>Timed duration in minutes</summary>
+      <description>Duration for mode=timed; 1 minute to 7 days.</description>
+      <range min="1" max="10080"/>
+    </key>
+
+    <key name="screen-mode" type="s">
+      <default>'screen-off'</default>
+      <summary>Screen policy</summary>
+      <description>screen-off turns display off; screen-on keeps display on; unchanged does not change display.</description>
+      <choices>
+        <choice value="screen-off"/>
+        <choice value="screen-on"/>
+        <choice value="unchanged"/>
+      </choices>
     </key>
 
     <key name="inhibit-shutdown" type="b">
@@ -22,19 +56,13 @@
     <key name="inhibit-power-keys" type="b">
       <default>true</default>
       <summary>Inhibit power and sleep keys</summary>
-      <description>Block power, suspend, and hibernate key handling.</description>
-    </key>
-
-    <key name="screen-off" type="b">
-      <default>true</default>
-      <summary>Turn screen off</summary>
-      <description>Set Mutter power-save mode to screen-off.</description>
+      <description>Block power, suspend, hibernate, and related key handling.</description>
     </key>
 
     <key name="keyboard-backlight-off" type="b">
       <default>true</default>
       <summary>Turn keyboard backlight off</summary>
-      <description>Set keyboard backlight brightness to zero and restore it when disabled.</description>
+      <description>Set keyboard backlight brightness to zero and restore it when disabled; applies to screen-off.</description>
     </key>
   </schema>
 </schemalist>

@@ -22,6 +22,7 @@ const LOGIN1_IFACE = 'org.freedesktop.login1.Manager';
 const PROPERTIES_IFACE = 'org.freedesktop.DBus.Properties';
 
 const SCREEN_OFF = 3; // MetaPowerSave.META_POWER_SAVE_OFF
+const SCREEN_ON = 0; // MetaPowerSave.META_POWER_SAVE_ON
 const POWER_ALWAYS_ON_KEYS = [
     'sleep-inactive-ac-type',
     'sleep-inactive-battery-type',
@@ -33,10 +34,30 @@ const LID_CLOSE_KEYS = [
 const ORIGINAL_VALUE = 'nothing';
 
 const WHO = 'ابق مستيقظاً / Stay awake';
-const WHY = 'Screen-off keep-running mode enabled';
+const WHY = 'Keep-running mode with selected screen policy enabled';
 
 function errorMessage(error) {
     return error?.message ?? String(error);
+}
+
+function formatRemaining(milliseconds) {
+    const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = value => String(value).padStart(2, '0');
+
+    if (hours > 0)
+        return `${hours}:${pad(minutes)}:${pad(seconds)}`;
+
+    return `${minutes}:${pad(seconds)}`;
+}
+
+function normalizeScreenMode(value) {
+    if (value === 'screen-on' || value === 'unchanged')
+        return value;
+
+    return 'screen-off';
 }
 
 function logError(context, error) {
@@ -221,6 +242,9 @@ function releaseInhibitor(fd) {
 function inhibitorWhat(settings) {
     const what = ['sleep'];
 
+    if (normalizeScreenMode(settings.get_string('screen-mode')) === 'screen-on')
+        what.push('idle');
+
     if (settings.get_boolean('inhibit-shutdown')) {
         what.push('shutdown');
         what.push('handle-reboot-key');
@@ -261,7 +285,8 @@ async function restoreSavedState(snapshot) {
         }
     }
 
-    if (snapshot.screenOff && typeof snapshot.powerSaveMode === 'number') {
+    const savedScreenMode = snapshot.screenMode ?? (snapshot.screenOff ? 'screen-off' : 'unchanged');
+    if (savedScreenMode !== 'unchanged' && typeof snapshot.powerSaveMode === 'number') {
         try {
             await setPowerSaveMode(snapshot.powerSaveMode);
         } catch (error) {
@@ -296,9 +321,12 @@ class StayAwakeManager {
         this._restoring = false;
         this._inhibitorFd = null;
         this._snapshot = null;
-        this._screenOffDuringActive = false;
+        this._screenModeDuringActive = 'unchanged';
         this._powerSaveChangedId = null;
         this._wakeUpScreenId = null;
+        this._timeoutId = null;
+        this._subtitleTimerId = null;
+        this._expiresAt = null;
     }
 
     get active() {
@@ -307,6 +335,82 @@ class StayAwakeManager {
 
     get busy() {
         return this._busy;
+    }
+
+    get expiresAt() {
+        return this._expiresAt;
+    }
+
+    _notifyStateChanged() {
+        if (this._onStateChanged)
+            this._onStateChanged(this._active);
+    }
+
+    _syncSubtitle() {
+        this._notifyStateChanged();
+    }
+
+    _stopDurationTimer() {
+        if (this._timeoutId !== null) {
+            GLib.source_remove(this._timeoutId);
+            this._timeoutId = null;
+        }
+
+        if (this._subtitleTimerId !== null) {
+            GLib.source_remove(this._subtitleTimerId);
+            this._subtitleTimerId = null;
+        }
+
+        this._expiresAt = null;
+    }
+
+    restartDuration() {
+        if (this._active)
+            this._startDurationTimer();
+    }
+
+    async restart() {
+        if (!this._active)
+            return;
+
+        await this.disable();
+        await this.enable();
+    }
+
+    _startDurationTimer() {
+        this._stopDurationTimer();
+
+        let mode = 'always';
+        let durationMinutes = 30;
+        try {
+            mode = this._settings.get_string('mode');
+            durationMinutes = this._settings.get_int('duration-minutes');
+        } catch (_error) {
+            // Optional on older schemas; always mode remains.
+        }
+
+        if (mode !== 'timed') {
+            this._syncSubtitle();
+            return;
+        }
+
+        const safeMinutes = Math.max(1, Math.min(10080, Number(durationMinutes) || 30));
+        const durationSeconds = Math.round(safeMinutes * 60);
+        this._expiresAt = Date.now() + durationSeconds * 1000;
+
+        this._timeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, durationSeconds, () => {
+            this._timeoutId = null;
+            this._expiresAt = null;
+            void this.disable().catch(error => logError('Timed disable failed', error));
+            return GLib.SOURCE_REMOVE;
+        });
+
+        this._subtitleTimerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, () => {
+            this._syncSubtitle();
+            return GLib.SOURCE_CONTINUE;
+        });
+
+        this._syncSubtitle();
     }
 
     _setState(active) {
@@ -318,12 +422,11 @@ class StayAwakeManager {
             logError('Cannot update extension state', error);
         }
 
-        if (this._onStateChanged)
-            this._onStateChanged(active);
+        this._notifyStateChanged();
     }
 
     _connectPowerSaveEvents() {
-        if (!this._screenOffDuringActive)
+        if (this._screenModeDuringActive === 'unchanged')
             return;
 
         this._powerSaveChangedId = Gio.DBus.session.signal_subscribe(
@@ -334,7 +437,7 @@ class StayAwakeManager {
             DISPLAY_IFACE,
             Gio.DBusSignalFlags.NONE,
             () => {
-                void this._reapplyScreenOff();
+                void this._reapplyScreenPolicy();
             });
 
         this._wakeUpScreenId = Gio.DBus.session.signal_subscribe(
@@ -345,7 +448,7 @@ class StayAwakeManager {
             null,
             Gio.DBusSignalFlags.NONE,
             () => {
-                void this._reapplyScreenOff();
+                void this._reapplyScreenPolicy();
             });
     }
 
@@ -361,21 +464,29 @@ class StayAwakeManager {
         }
     }
 
-    async _reapplyScreenOff() {
-        if (!this._active || this._restoring || !this._screenOffDuringActive)
+    async _reapplyScreenPolicy() {
+        if (!this._active || this._restoring || this._screenModeDuringActive === 'unchanged')
+            return;
+
+        let desiredMode;
+        if (this._screenModeDuringActive === 'screen-off')
+            desiredMode = SCREEN_OFF;
+        else if (this._screenModeDuringActive === 'screen-on')
+            desiredMode = SCREEN_ON;
+        else
             return;
 
         try {
-            if (await getPowerSaveMode() === SCREEN_OFF)
+            if (await getPowerSaveMode() === desiredMode)
                 return;
 
             // Disable may have restored the original output while awaiting.
-            if (!this._active || this._restoring || !this._screenOffDuringActive)
+            if (!this._active || this._restoring || this._screenModeDuringActive === 'unchanged')
                 return;
 
-            await setPowerSaveMode(SCREEN_OFF);
+            await setPowerSaveMode(desiredMode);
         } catch (error) {
-            logError('Cannot reapply screen-off', error);
+            logError('Cannot reapply screen policy', error);
         }
     }
 
@@ -393,25 +504,38 @@ class StayAwakeManager {
             changedPowerKeys.push(key);
         }
 
-        const screenOff = this._settings.get_boolean('screen-off');
-        const keyboardBacklightOff = this._settings.get_boolean('keyboard-backlight-off');
+        let screenModeSetting = 'screen-off';
+        try {
+            screenModeSetting = this._settings.get_string('screen-mode');
+        } catch (_error) {
+            // Fall back to screen-off.
+        }
+
+        const screenMode = normalizeScreenMode(screenModeSetting);
+        let keyboardBacklightOff = screenMode === 'screen-off';
+        try {
+            keyboardBacklightOff = keyboardBacklightOff && this._settings.get_boolean('keyboard-backlight-off');
+        } catch (_error) {
+            keyboardBacklightOff = false;
+        }
+
         let powerSaveMode = null;
         let keyboardBrightness = null;
 
-        if (screenOff)
+        if (screenMode !== 'unchanged')
             powerSaveMode = await getPowerSaveMode();
 
         if (keyboardBacklightOff)
             keyboardBrightness = await getKeyboardBrightness();
 
         return {
-            version: 1,
+            version: 2,
             createdAt: new Date().toISOString(),
             originalPowerSettings,
             changedPowerKeys,
             powerSaveMode,
             keyboardBrightness,
-            screenOff,
+            screenMode,
             keyboardBacklightOff: keyboardBacklightOff && keyboardBrightness !== null,
         };
     }
@@ -437,16 +561,22 @@ class StayAwakeManager {
 
             Gio.Settings.sync();
 
-            if (snapshot.screenOff) {
-                this._screenOffDuringActive = true;
+            if (snapshot.screenMode === 'screen-off') {
+                this._screenModeDuringActive = 'screen-off';
                 await setPowerSaveMode(SCREEN_OFF);
-            }
 
-            if (snapshot.keyboardBacklightOff && snapshot.keyboardBrightness !== null)
-                await setKeyboardBrightness(0);
+                if (snapshot.keyboardBacklightOff && snapshot.keyboardBrightness !== null)
+                    await setKeyboardBrightness(0);
+            } else if (snapshot.screenMode === 'screen-on') {
+                this._screenModeDuringActive = 'screen-on';
+                await setPowerSaveMode(SCREEN_ON);
+            } else {
+                this._screenModeDuringActive = 'unchanged';
+            }
 
             this._connectPowerSaveEvents();
             this._setState(true);
+            this._startDurationTimer();
         } catch (error) {
             logError('Cannot enable', error);
             await this._restoreAfterFailure(snapshot);
@@ -473,7 +603,8 @@ class StayAwakeManager {
         releaseInhibitor(this._inhibitorFd);
         this._inhibitorFd = null;
         this._disconnectPowerSaveEvents();
-        this._screenOffDuringActive = false;
+        this._stopDurationTimer();
+        this._screenModeDuringActive = 'unchanged';
         this._snapshot = null;
         this._setState(false);
     }
@@ -485,6 +616,7 @@ class StayAwakeManager {
         }
 
         this._busy = true;
+        this._stopDurationTimer();
         const snapshot = this._snapshot ?? readRecovery();
         let restoreOk = true;
 
@@ -516,7 +648,7 @@ class StayAwakeManager {
             releaseInhibitor(this._inhibitorFd);
             this._inhibitorFd = null;
             this._snapshot = null;
-            this._screenOffDuringActive = false;
+            this._screenModeDuringActive = 'unchanged';
             this._setState(false);
             this._busy = false;
             this._cancelRequested = false;
@@ -602,35 +734,70 @@ class StayAwakeIndicator extends SystemIndicator {
 
         this._indicator = this._addIndicator();
         this._indicator.icon_name = 'display-brightness-symbolic';
-        this._indicator.visible = false;
+        this._indicator.visible = true;
 
         this._toggle = new StayAwakeToggle();
         this.quickSettingsItems.push(this._toggle);
     }
 
-    sync(active) {
+    sync(active, subtitle = null, panelIconVisible = true) {
         this._toggle.set_checked(active);
-        this._indicator.visible = active;
+        this._indicator.visible = panelIconVisible;
+
+        if (subtitle !== null) {
+            try {
+                this._toggle.subtitle = subtitle;
+            } catch (_error) {
+                // Subtitle is optional.
+            }
+        }
     }
 
     destroy() {
-        for (const item of this.quickSettingsItems)
-            item.destroy();
-
-        this.quickSettingsItems.length = 0;
         super.destroy();
     }
 });
 
 export default class StayAwakeExtension extends Extension {
+    _sync(active) {
+        if (!this._indicator)
+            return;
+
+        const screenMode = this._settings?.get_string('screen-mode') ?? 'screen-off';
+        let subtitle;
+        let screenText = 'الشاشة بدون تغيير · لا نوم';
+
+        if (screenMode === 'screen-off')
+            screenText = 'الشاشة مطفية · العمل يظل شغال';
+        else if (screenMode === 'screen-on')
+            screenText = 'الشاشة شغالة · لا نوم';
+
+        if (active) {
+            subtitle = screenText;
+
+            if (this._settings?.get_string('mode') === 'timed' && this._manager?.expiresAt) {
+                const remaining = Math.max(0, this._manager.expiresAt - Date.now());
+                subtitle = `متبقي ${formatRemaining(remaining)} · ${screenText}`;
+            }
+        } else {
+            const mode = this._settings?.get_string('mode') ?? 'always';
+            const minutes = this._settings?.get_int('duration-minutes') ?? 30;
+            subtitle = mode === 'timed'
+                ? `مؤقت ${minutes} دقيقة · ${screenText}`
+                : `دائم · ${screenText}`;
+        }
+
+        const panelIconVisible = this._settings?.get_boolean('show-panel-icon') ?? true;
+        this._indicator.sync(active, subtitle, panelIconVisible);
+    }
+
     async enable() {
         this._settings = this.getSettings();
         this._indicator = new StayAwakeIndicator();
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
 
         this._manager = new StayAwakeManager(this._settings, active => {
-            if (this._indicator)
-                this._indicator.sync(active);
+            this._sync(active);
         });
 
         this._toggleClickedId = this._indicator._toggle.connect('clicked', () => {
@@ -645,18 +812,58 @@ export default class StayAwakeExtension extends Extension {
                 .catch(error => logError('Settings change failed', error));
         });
 
+        this._additionalSettingChangedIds = [];
+        for (const key of [
+            'show-panel-icon',
+            'mode',
+            'duration-minutes',
+            'screen-mode',
+            'inhibit-shutdown',
+            'inhibit-lid',
+            'inhibit-power-keys',
+            'keyboard-backlight-off',
+        ]) {
+            this._additionalSettingChangedIds.push(this._settings.connect(`changed::${key}`, () => {
+                this._sync(this._manager?.active ?? false);
+
+                if (!this._manager?.active)
+                    return;
+
+                if (key === 'mode') {
+                    this._manager.restartDuration();
+                } else if (key === 'duration-minutes' && this._settings.get_string('mode') === 'timed') {
+                    this._manager.restartDuration();
+                } else if (
+                    key === 'screen-mode' ||
+                    key === 'inhibit-shutdown' ||
+                    key === 'inhibit-lid' ||
+                    key === 'inhibit-power-keys' ||
+                    key === 'keyboard-backlight-off'
+                ) {
+                    void this._manager.restart().catch(error => logError('Restart failed', error));
+                }
+            }));
+        }
+
         await this._manager.recover();
 
         if (this._settings.get_boolean('enabled'))
             await this._manager.setEnabled(true);
         else
-            this._indicator.sync(false);
+            this._sync(false);
     }
 
     async disable() {
         if (this._settingsChangedId !== null && this._settingsChangedId !== undefined && this._settings) {
             this._settings.disconnect(this._settingsChangedId);
             this._settingsChangedId = null;
+        }
+
+        if (this._additionalSettingChangedIds && this._settings) {
+            for (const id of this._additionalSettingChangedIds)
+                this._settings.disconnect(id);
+
+            this._additionalSettingChangedIds = [];
         }
 
         if (this._toggleClickedId !== null && this._toggleClickedId !== undefined && this._indicator) {

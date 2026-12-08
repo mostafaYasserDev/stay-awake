@@ -2,7 +2,7 @@
 
 **الاسم العربي:** ابق مستيقظاً  
 **English name:** Stay awake  
-**الهدف:** الشاشة مطفية لتوفير الطاقة، لكن الجهاز **لا يدخل `sleep`**، والعمل والتواصل يظلان شغالين.
+**الهدف:** الجهاز **لا يدخل `sleep`**، والعمل والتواصل يظلان شغالين؛ يمكنك اختيار إطفاء الشاشة لتوفير الطاقة، إبقاؤها شغالة، أو عدم تغييرها.
 
 إضافة **GNOME Shell** لنظام **Ubuntu 26.04 / GNOME Shell 50**، مع نسخ تجريبية منفصلة لـ **Windows** و**macOS**.  
 ليست إضافة عامة لكل Linux، وليست برنامج حماية للبطارية أو الحرارة.
@@ -22,8 +22,11 @@
   - `handle-reboot-key`
   - `handle-suspend-key`
   - `handle-hibernate-key`
-- `screen` `PowerSaveMode=META_POWER_SAVE_OFF`.
-- `keyboard backlight` يُطفأ إن كان مدعومًا، وسطوعه السابق يُستعاد.
+- **سياسة الشاشة `screen-mode`:**
+  - `screen-off`: `PowerSaveMode=META_POWER_SAVE_OFF`, `idle` inhibitor غير مستخدم، keyboard backlight يُطفأ إن كان مدعومًا واختيار `keyboard-backlight-off`.
+  - `screen-on`: `PowerSaveMode=META_POWER_SAVE_ON`, `idle` inhibitor يمنع إطفاء الشاشة.
+  - `unchanged`: لا نغير `PowerSaveMode`, لا keyboard backlight.
+- `keyboard backlight` original يُستعاد في `screen-off`, ولا يُلمس في باقي السياسات.
 - `lid-close-ac-action=nothing`.
 - `lid-close-battery-action=nothing`.
 - `sleep-inactive-ac-type=nothing`.
@@ -32,7 +35,11 @@
 - `screen lock` لا يُلغى.
 - `network`, `Wi-Fi`, `Bluetooth`, `OpenCode`, `opencode-telegram`, `GSConnect`, `GNOME Remote Desktop`, `SSH`, تطبيقات الخلفية لا تُطفأ.
 - `screen off` لا يعني إيقاف `CPU`, `GPU`, downloads, uploads, `ffmpeg`, `sync`, `rsync`, `tar`, `scp`, `sftp`, `ftp`, `http`, `https`, `git`, `docker`, `podman`, `kubernetes`, `database`, `server`, `bot`, `scheduled tasks`, `reminders`, `OpenCode`, `Telegram`.
-- `idle` inhibitor غير مستخدم لأننا **نريد إطفاء الشاشة**، وليس إبقاؤها مضيئة.
+- `idle` inhibitor مفعّل **فقط** في `screen-on`; في `screen-off` لا نمنع إطفاء الشاشة، بل نفرض إطفاؤها.
+- **المدة `mode`:**
+  - `always`: شغال حتى الإلغاء اليدوي.
+  - `timed`: يلغي نفسه تلقائيًا بعد `duration-minutes`، ويمكن الإلغاء قبلها.
+- **الظهور `show-panel-icon`:** إظهار/إخفاء أيقونة GNOME Quick Settings على اليمين؛ لا يوقف الوضع بإخفاء الأيقونة.
 
 **الاسم المختار:** `ابق مستيقظاً / Stay awake`.  
 **المعرّف الداخلي:** `stay-awake@mostafayasserdev`.  
@@ -89,12 +96,13 @@ gnome-extensions enable stay-awake@mostafayasserdev
 
 ### طريقة ج: التحميل من GitHub Releases
 
-**Published:** [`v0.1.0`](https://github.com/mostafaYasserDev/stay-awake/releases/tag/v0.1.0).  
-**Asset:** [`stay-awake@mostafayasserdev.shell-extension.zip`](https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.0/stay-awake%40mostafayasserdev.shell-extension.zip).
+**Published:** [`v0.1.1`](https://github.com/mostafaYasserDev/stay-awake/releases/tag/v0.1.1).
+
+**Asset:** [`stay-awake@mostafayasserdev.shell-extension.zip`](https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.1/stay-awake%40mostafayasserdev.shell-extension.zip).
 
 ```sh
 wget -O stay-awake@mostafayasserdev.shell-extension.zip \
-  'https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.0/stay-awake%40mostafayasserdev.shell-extension.zip'
+  'https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.1/stay-awake%40mostafayasserdev.shell-extension.zip'
 
 gnome-extensions install stay-awake@mostafayasserdev.shell-extension.zip --force
 glib-compile-schemas "$HOME/.local/share/gnome-shell/extensions/stay-awake@mostafayasserdev/schemas"
@@ -125,12 +133,13 @@ python3 -m json.tool metadata.json
 
 ### Quick Settings
 
-1. افتح `Quick Settings` من أعلى الشريط.
+1. افتح `Quick Settings` من شريط الحالة على اليمين.
 2. ابحث عن `ابق مستيقظاً`.
 3. فعّل الزر.
-4. الشاشة تُطفأ، والجهاز يظل شغالًا.
+4. حسب `screen-mode`, الشاشة تُطفأ / تظل شغالة / لا تتغير؛ الجهاز يظل شغالًا.
 5. الشاشة يمكن أن تكون `locked`، و`lid closed`.
-6. لإطفاء الوضع اضغط الزر مرة ثانية، أو أطفئه من `GSettings`, أو أطفئ الإضافة.
+6. لإطفاء الوضع اضغط الزر مرة ثانية، أو أطفئه من `GSettings`, أو أطفئ الإضافة؛ في `timed` يتم الإطفاء تلقائيًا بعد `duration-minutes`.
+7. `show-panel-icon` يتحكم بأيقونة الشريط فقط، ولا يلغي الخيار.
 
 ### CLI
 
@@ -154,21 +163,34 @@ gnome-extensions prefs stay-awake@mostafayasserdev
 | key | الافتراضي | الوظيفة |
 |---|---|---|
 | `enabled` | `false` | تشغيل/إلغاء |
-| `screen-off` | `true` | إطفاء الشاشة |
-| `keyboard-backlight-off` | `true` | إطفاء إضاءة لوحة المفاتيح واسترجاعها |
-| `inhibit-shutdown` | `true` | منع طلبات الإغلاق العادية |
+| `show-panel-icon` | `true` | إظهار أيقونة في شريط GNOME على اليمين |
+| `mode` | `always` | `always` دائم / `timed` مؤقت |
+| `duration-minutes` | `30` | المدة في `timed`; من 1 دقيقة إلى 7 أيام |
+| `screen-mode` | `screen-off` | `screen-off` / `screen-on` / `unchanged` |
+| `keyboard-backlight-off` | `true` | في `screen-off`: إطفاء إضاءة لوحة المفاتيح واسترجاعها |
+| `inhibit-shutdown` | `true` | منع طلبات الإغلاق/إعادة التشغيل العادية + reboot key |
 | `inhibit-lid` | `true` | منع تأثير غلق الغطاء |
 | `inhibit-power-keys` | `true` | منع power/suspend/hibernate keys |
 
 CLI examples:
 
 ```sh
-gsettings set org.gnome.shell.extensions.stay-awake screen-off true
+gsettings set org.gnome.shell.extensions.stay-awake show-panel-icon true
+gsettings set org.gnome.shell.extensions.stay-awake mode always
+gsettings set org.gnome.shell.extensions.stay-awake mode timed
+gsettings set org.gnome.shell.extensions.stay-awake duration-minutes 60
+gsettings set org.gnome.shell.extensions.stay-awake screen-mode screen-off
+gsettings set org.gnome.shell.extensions.stay-awake screen-mode screen-on
+gsettings set org.gnome.shell.extensions.stay-awake screen-mode unchanged
 gsettings set org.gnome.shell.extensions.stay-awake keyboard-backlight-off false
 gsettings set org.gnome.shell.extensions.stay-awake inhibit-shutdown true
 gsettings set org.gnome.shell.extensions.stay-awake inhibit-lid true
 gsettings set org.gnome.shell.extensions.stay-awake inhibit-power-keys true
 ```
+
+الوضع `screen-on` يمنع `idle` + `sleep`; في `screen-off` لا يمنع `idle`، بل يفرض `PowerSaveMode=OFF`.
+
+تغيير `screen-mode`, `inhibit-*`, `keyboard-backlight-off` أثناء التشغيل يعيد `restart()` الآمن: إلغاء واسترجاع originals ثم إعادة تفعيل بالإعدادات الجديدة. `mode`, `duration-minutes` يعيدان تشغيل timer؛ `show-panel-icon`, `screen-mode`, `mode`, `duration-minutes` تحدّث العرض.
 
 ---
 
@@ -416,7 +438,7 @@ busctl --user get-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/Disp
 
 - `PowerSaveMode` supported?
 - `Mutter` backend?
-- `screen-off` key `true`.
+- `screen-mode=screen-off`.
 - `external monitor`?
 - `screen` hardware?
 - `GNOME` `PowerSaveMode` resetting on idle event; الإضافة تعيد التطبيق.
