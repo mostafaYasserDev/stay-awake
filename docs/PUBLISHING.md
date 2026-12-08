@@ -1,7 +1,7 @@
 # النشر على GitHub ومتاجر الإضافات والأنظمة
 
 هذا المستند **خارطة نشر**، وليس ادعاء أن الإضافة مرفوعة أو معتمدة في كل متجر.  
-ما تم فعله هنا: **إنشاء repo + بناء `.shell-extension.zip` + تحضير README + نسخ تجريبية Windows/macOS + docs.**  
+ما تم فعله هنا: **repo عام على GitHub + commit + push + بناء `.shell-extension.zip` + README + نسخ تجريبية Windows/macOS + docs.**  
 ما لم يتم: **نشر على `extensions.gnome.org`, `winget`, `Chocolatey`, `Scoop`, `Microsoft Store`, `Mac App Store`, `Homebrew`, `Flathub`, `Snap Store`, `AUR`, `COPR`, `PPA`, `Fedora`, `Ubuntu`, أو غيرها.**
 
 ---
@@ -238,7 +238,7 @@ Homebrew + notarized DMG/PKG + Mac App Store packaging
 | target | what to publish | requirements | status |
 |---|---|---|---|
 | `GNOME Shell Extensions` | `.shell-extension.zip` | review + tests + no prohibited patterns | packaged, not submitted |
-| `GitHub Releases` | all packages + scripts + docs | `gh`, token scopes `repo`, tag, release notes | repo, not release |
+| `GitHub Releases` | all packages + scripts + docs | `gh`, token scopes `repo`, tag, release notes | repo + release `v0.1.0`, unless changed later |
 | `Ubuntu PPA` | source `.deb` + signed package | Launchpad + GPG + Debian packaging | not done |
 | `Fedora COPR` | `.rpm` + `.spec` | COPR + packaging | not done |
 | `AUR` | `PKGBUILD` | AUR account + `makepkg` + review | not done |
