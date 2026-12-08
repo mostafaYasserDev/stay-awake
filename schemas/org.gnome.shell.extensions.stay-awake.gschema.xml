@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="stay-awake">
+  <schema id="org.gnome.shell.extensions.stay-awake" path="/org/gnome/shell/extensions/stay-awake/">
+    <key name="enabled" type="b">
+      <default>false</default>
+      <summary>Mode enabled</summary>
+      <description>Keep the computer awake while turning the screen off.</description>
+    </key>
+
+    <key name="inhibit-shutdown" type="b">
+      <default>true</default>
+      <summary>Inhibit shutdown</summary>
+      <description>Block normal shutdown/reboot requests and reboot key handling while the mode is enabled.</description>
+    </key>
+
+    <key name="inhibit-lid" type="b">
+      <default>true</default>
+      <summary>Inhibit lid close suspend</summary>
+      <description>Prevent lid-close suspend/shutdown actions and restore originals when disabled.</description>
+    </key>
+
+    <key name="inhibit-power-keys" type="b">
+      <default>true</default>
+      <summary>Inhibit power and sleep keys</summary>
+      <description>Block power, suspend, and hibernate key handling.</description>
+    </key>
+
+    <key name="screen-off" type="b">
+      <default>true</default>
+      <summary>Turn screen off</summary>
+      <description>Set Mutter power-save mode to screen-off.</description>
+    </key>
+
+    <key name="keyboard-backlight-off" type="b">
+      <default>true</default>
+      <summary>Turn keyboard backlight off</summary>
+      <description>Set keyboard backlight brightness to zero and restore it when disabled.</description>
+    </key>
+  </schema>
+</schemalist>

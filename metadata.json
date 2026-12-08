@@ -1,0 +1,13 @@
+{
+  "uuid": "stay-awake@mostafayasserdev",
+  "name": "ابق مستيقظاً / Stay awake",
+  "description": "Keep the computer awake while turning the screen off. Blocks sleep and optional shutdown/lid actions, prevents idle sleep, saves screen and keyboard backlight, and restores originals when disabled. Made by المعلم رشدان under user supervision. Contact: https://t.me/almoaledrashdan_bot?start=feedback · Channel: https://t.me/mostafaYasserDev",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "version-name": "0.1.0",
+  "url": "https://github.com/mostafaYasserDev/stay-awake",
+  "settings-schema": "org.gnome.shell.extensions.stay-awake",
+  "gettext-domain": "stay-awake"
+}
