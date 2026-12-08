@@ -462,9 +462,11 @@ systemd-inhibit --list | grep sleep
 
 - `inhibit-shutdown` key `true`.
 - `shutdown` inhibitor listed `block`.
-- `systemctl poweroff`, `systemctl poweroff --force`, `systemctl reboot`, `systemctl reboot -f`, `systemctl reboot -ff`, `systemctl poweroff -f`, `systemctl poweroff -ff`, `halt`, `reboot`, `kexec`, `logout`, `session`.
-- `UPower`, `CriticalAction`, `battery`, `thermal`, `hardware`, `power`.
-- `handle-reboot-key` **not supported** by `systemd-inhibit --what` on GNOME Shell 50.1.
+- `handle-reboot-key`, `handle-power-key`, `handle-suspend-key`, `handle-hibernate-key`, `handle-lid-switch`.
+- `RebootKeyIgnoreInhibited`, `PowerKeyIgnoreInhibited`, `SuspendKeyIgnoreInhibited`, `HibernateKeyIgnoreInhibited`, `LidSwitchIgnoreInhibited`.
+- `systemctl poweroff`, `systemctl reboot`, `systemctl halt`, `systemctl kexec`, `systemctl soft-reboot`, `systemctl poweroff --force`, `systemctl reboot -f`, `systemctl reboot -ff`, `systemctl poweroff -f`, `systemctl poweroff -ff`.
+- `UPower`, `CriticalAction`, `battery`, `thermal`, `hardware`, `power`, `force`, `privileged`, `kernel`, `firmware`.
+- `logout`, `log off`, `lock`, `unlock`, `switch`, `screen`, `idle`, `remote`, `session` ليست بالضرورة منع `shutdown` inhibitor.
 
 ### Keyboard backlight doesn't change or restore
 
