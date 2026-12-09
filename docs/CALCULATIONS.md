@@ -1,6 +1,6 @@
 # الحسابات والقياسات
 
-كل الأرقام هنا معادلات عامة + قراءة لحظية إن ذُكرت.  
+كل الأرقام هنا معادلات عامة + قراءة لحظية إن ذُكرت.
 **أي تقدير 24 ساعة يجب اختباره على الحمل الحقيقي، وليس وعدًا.**
 
 ---
@@ -114,7 +114,7 @@ t_off = E_remaining_Wh / (P_total_on - P_screen)
 extra_time_h = E_remaining_Wh * [1 / (P_total_on - P_screen) - 1 / P_total_on]
 ```
 
-**إذا زاد استهلاك `CPU`, `GPU`, `network`, `disk`, أو `workload`، فـ`P_other` يزيد والوفر يقل.**  
+**إذا زاد استهلاك `CPU`, `GPU`, `network`, `disk`, أو `workload`، فـ`P_other` يزيد والوفر يقل.**
 **إذا كان الجهاز على شاحن، فالوفر في البطارية ليس الهدف؛ الهدف تقليل استهلاك الشبكة/الكهرباء.**
 
 **مع شاحن:**
@@ -150,7 +150,7 @@ E_24h_on_Wh = 22.3592 * 24 = 536.6208 Wh = 0.5366 kWh
 E_24h_off_Wh = 19.3592 * 24 = 464.6208 Wh = 0.4646 kWh
 ```
 
-**هذا الحساب يبين المنطق فقط؛ `P_screen=3` رقم افتراضي.**  
+**هذا الحساب يبين المنطق فقط؛ `P_screen=3` رقم افتراضي.**
 القياس الصحيح:
 
 ```text
@@ -185,9 +185,9 @@ P_total_on * time_to_empty = E_remaining
 t = 40.4548 / 22.3592 = 1.80931 h
 ```
 
-القيمة `1.80931 h` تقريبًا `1 h + 48.56 min`.  
-قراءة `UPower` كانت `1.8h`. الفرق يعود إلى تقريب العرض وتغير استهلاك الجهاز.  
-القيمة `E_remaining_Wh=40.4548` هي الطاقة المتبقية، بينما `E_full * percentage` تقدير من النسبة.  
+القيمة `1.80931 h` تقريبًا `1 h + 48.56 min`.
+قراءة `UPower` كانت `1.8h`. الفرق يعود إلى تقريب العرض وتغير استهلاك الجهاز.
+القيمة `E_remaining_Wh=40.4548` هي الطاقة المتبقية، بينما `E_full * percentage` تقدير من النسبة.
 القيمة `E_remaining_Wh / E_full_Wh * 100 = 88.4567 %` لا تطابق `percentage=88%` تمامًا بسبب قراءات منفصلة وتقريب.
 
 **24 ساعة على هذا الحمل وهذا المستوى الحالي:**
@@ -251,10 +251,10 @@ P_total_remains_positive
 cooling_decreases
 ```
 
-حتى لو `PowerSaveMode=OFF`, `CPU`, `GPU`, `SSD`, `Wi-Fi`, أو `workload` تسخن.  
-**إطفاء الشاشة لا يعني إطفاء الجهاز.**  
-لا نعطل `thermal shutdown`, `kernel thermal`, `firmware thermal`, `battery protection`, `fan control`, `CPU throttling`.  
-الحساب التقريبي `ΔT≈P_total*R_th` لا يغني عن `sensors`, `thermal zones`, `fan RPM`, `powertop`, `turbostat`, `intel_gpu_top`, `radeontop`, `s-tui`, `stress`, `stress-ng`, `memtest`, `fio`, `iperf`, `nload`, `iftop`, `nethogs`, `bmon`, `nmon`, `vmstat`, `iostat`, `iotop`, `dstat`, `glances`, `htop`, `atop`, `sar`, `pidstat`, `perf`, `eBPF`, `bpftrace`, `cpufreq`, `cpupower`, `turbostat`, `powerprofilesctl`, `upower`.  
+حتى لو `PowerSaveMode=OFF`, `CPU`, `GPU`, `SSD`, `Wi-Fi`, أو `workload` تسخن.
+**إطفاء الشاشة لا يعني إطفاء الجهاز.**
+لا نعطل `thermal shutdown`, `kernel thermal`, `firmware thermal`, `battery protection`, `fan control`, `CPU throttling`.
+الحساب التقريبي `ΔT≈P_total*R_th` لا يغني عن `sensors`, `thermal zones`, `fan RPM`, `powertop`, `turbostat`, `intel_gpu_top`, `radeontop`, `s-tui`, `stress`, `stress-ng`, `memtest`, `fio`, `iperf`, `nload`, `iftop`, `nethogs`, `bmon`, `nmon`, `vmstat`, `iostat`, `iotop`, `dstat`, `glances`, `htop`, `atop`, `sar`, `pidstat`, `perf`, `eBPF`, `bpftrace`, `cpufreq`, `cpupower`, `turbostat`, `powerprofilesctl`, `upower`.
 للحمل 24 ساعة، الحساب الحراري يحتاج `R_th`, `cooling`, `ambient`, `ventilation`, `bag`, `charging`, `workload`, `duration`, `margin`.
 
 ---
@@ -348,5 +348,5 @@ saved_cost_percent = saved_cost_24h / cost_on_24h * 100
 saved_cost_24h = (P_total_on - P_total_off) * 24 / 1000 * electricity_price_per_kWh
 ```
 
-**في الشنطة والبطارية، المقارنة ليست `kWh price` فقط؛** الوفر هو وقت البطارية والسلامة.  
+**في الشنطة والبطارية، المقارنة ليست `kWh price` فقط؛** الوفر هو وقت البطارية والسلامة.
 **إن طُلب 24 ساعة، الحساب البسيط يثبت أنك تحتاج شاحنًا أو بطارية كافية، ولا يُنشئ طاقة.**

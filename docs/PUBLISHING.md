@@ -1,7 +1,7 @@
 # النشر على GitHub ومتاجر الإضافات والأنظمة
 
-هذا المستند **خارطة نشر**، وليس ادعاء أن الإضافة مرفوعة أو معتمدة في كل متجر.  
-ما تم فعله هنا: **repo عام على GitHub + commit + push + بناء `.shell-extension.zip` + README + نسخ تجريبية Windows/macOS + docs.**  
+هذا المستند **خارطة نشر**، وليس ادعاء أن الإضافة مرفوعة أو معتمدة في كل متجر.
+ما تم فعله هنا: **repo عام على GitHub + commit + push + بناء `.shell-extension.zip` + README + نسخ تجريبية Windows/macOS + docs.**
 ما لم يتم: **نشر على `extensions.gnome.org`, `winget`, `Chocolatey`, `Scoop`, `Microsoft Store`, `Mac App Store`, `Homebrew`, `Flathub`, `Snap Store`, `AUR`, `COPR`, `PPA`, `Fedora`, `Ubuntu`, أو غيرها.**
 
 ---
@@ -22,8 +22,8 @@
 - [ ] `git status`, `.gitignore`, `dist`, `gschemas.compiled`, `node_modules`, `.env`, logs, `state.db`, `bot.log`, `recovery.json`.
 - [ ] `git diff`, review generated code, remove unnecessary comments, verify all claims.
 - [ ] `LICENSE` attribution:
-  - **Made by المعلم رشدان**, created under user supervision.
-  - `Mostafa Yasser` / `mostafaYasserDev`.
+  - **Made by المعلم رشدان**, created under the supervision of M. Mostafa Yasser.
+  - **Supervisor:** م. مصطفى ياسر / `M. Mostafa Yasser` / `mostafaYasserDev`.
   - Contact: `https://t.me/almoaledrashdan_bot?start=feedback`.
   - Telegram channel: `https://t.me/mostafaYasserDev`.
   - GitHub: `https://github.com/mostafaYasserDev/stay-awake`.
@@ -67,7 +67,7 @@ gh release create v0.1.0 \
   --notes-file CHANGELOG.md
 ```
 
-**متى؟** بعد الاختبارات، تحديد version، ومراجعة الملفات. GitHub Releases لا يتطلب متجرًا خارجيًا.  
+**متى؟** بعد الاختبارات، تحديد version، ومراجعة الملفات. GitHub Releases لا يتطلب متجرًا خارجيًا.
 **روابط GitHub Releases تبقى متاحة للجمهور لو `repo public`; إذا `private`, تحتاج صلاحيات.**
 
 ---
@@ -76,22 +76,22 @@ gh release create v0.1.0 \
 
 ### 3.1 GNOME Shell Extensions (`extensions.gnome.org`)
 
-**المتجر:** `https://extensions.gnome.org`.  
-**الرفع:** `https://extensions.gnome.org/upload/`.  
-**الحزمة:** `dist/stay-awake@mostafayasserdev.shell-extension.zip`.  
-**المتطلبات:** `metadata.json`, `extension.js`, `prefs.js`, `schemas`, `README` URL, `license`, `screenshots`, `shell-version`, `uuid`.  
-**الحساب:** حساب على `extensions.gnome.org` + قبول terms + possibly captcha + email verification.  
-**المراجعة:** آلية + مراجعة بشرية؛ لا ضمان وقت محدد.  
-**Review checklist:** `https://gjs.guide/extensions/review-guidelines/review-guidelines.html`.  
-**Guidelines:** no malicious code, no telemetry, readable code, correct `enable`/`disable`, no unnecessary API, no imaginary APIs, no `GNOME Shell` internals abuse, no `root`, no `sudo`, no `systemd` changes without restoring, no `idle` inhibitor unless intended, no `shutdown` claims beyond actual inhibitor, no claims `hardware`, `battery`, `thermal`, `lid`, `screen`, `remote` tested unless tested.  
-**AI policy:** سياسة GNOME Extensions الحالية تنص على **Extensions must not be AI-generated**؛ يُسمح باستخدام AI كمساعد تعليم أو تطوير إذا كان المطور يستطيع فهم وشرح واختبار وتبرير الكود، لكن `large amounts of unnecessary code`, `imaginary API usage`, `inconsistent code style`, `LLM prompts`, `AI-generated output` قد تُرفض. **قبل الرفع يجب مراجعة الكود يدويًا واختباره وشرحه للمراجعين.** التحقق من السياسة الحالية مطلوب.  
-**التوافق:** إذا رُفعت نسخة لـ GNOME 50 فقط، لا تكتب `shell-version` لـ51 أو إصدار مستقبلي.  
-**التحديث:** bump `version`, tag GitHub release, upload new zip, answer reviewer comments.  
-**Namespace:** `mostafayasserdev`, `mostafaYasserDev`, `mostafaYasser`, `GitHub username`, `website domain`, `email domain`.  
-**Schemas:** `org.gnome.shell.extensions.*`.  
-**Screenshots:** Quick Settings + preferences + active screen-off.  
-**Contact/channel:** contact `https://t.me/almoaledrashdan_bot?start=feedback`; channel `https://t.me/mostafaYasserDev`.  
-**Attribution:** made by **المعلم رشدان** under user supervision.
+**المتجر:** `https://extensions.gnome.org`.
+**الرفع:** `https://extensions.gnome.org/upload/`.
+**الحزمة:** `dist/stay-awake@mostafayasserdev.shell-extension.zip`.
+**المتطلبات:** `metadata.json`, `extension.js`, `prefs.js`, `schemas`, `README` URL, `license`, `screenshots`, `shell-version`, `uuid`.
+**الحساب:** حساب على `extensions.gnome.org` + قبول terms + possibly captcha + email verification.
+**المراجعة:** آلية + مراجعة بشرية؛ لا ضمان وقت محدد.
+**Review checklist:** `https://gjs.guide/extensions/review-guidelines/review-guidelines.html`.
+**Guidelines:** no malicious code, no telemetry, readable code, correct `enable`/`disable`, no unnecessary API, no imaginary APIs, no `GNOME Shell` internals abuse, no `root`, no `sudo`, no `systemd` changes without restoring, no `idle` inhibitor unless intended, no `shutdown` claims beyond actual inhibitor, no claims `hardware`, `battery`, `thermal`, `lid`, `screen`, `remote` tested unless tested.
+**AI policy:** سياسة GNOME Extensions الحالية تنص على **Extensions must not be AI-generated**؛ يُسمح باستخدام AI كمساعد تعليم أو تطوير إذا كان المطور يستطيع فهم وشرح واختبار وتبرير الكود، لكن `large amounts of unnecessary code`, `imaginary API usage`, `inconsistent code style`, `LLM prompts`, `AI-generated output` قد تُرفض. **قبل الرفع يجب مراجعة الكود يدويًا واختباره وشرحه للمراجعين.** التحقق من السياسة الحالية مطلوب.
+**التوافق:** إذا رُفعت نسخة لـ GNOME 50 فقط، لا تكتب `shell-version` لـ51 أو إصدار مستقبلي.
+**التحديث:** bump `version`, tag GitHub release, upload new zip, answer reviewer comments.
+**Namespace:** `mostafayasserdev`, `mostafaYasserDev`, `mostafaYasser`, `GitHub username`, `website domain`, `email domain`.
+**Schemas:** `org.gnome.shell.extensions.*`.
+**Screenshots:** Quick Settings + preferences + active screen-off.
+**Contact/channel:** contact `https://t.me/almoaledrashdan_bot?start=feedback`; channel `https://t.me/mostafaYasserDev`.
+**Attribution:** made by **المعلم رشدان** under the supervision of **M. Mostafa Yasser / م. مصطفى ياسر**.
 
 ### 3.2 Ubuntu
 
@@ -116,8 +116,8 @@ gh release create v0.1.0 \
 - [ ] `snapd` + `GNOME Shell` interactions + `GSettings` + `dconf`.
 - **Snap can't simply wrap this GNOME extension without solving confinement + extension directory + schema.**
 
-**Ubuntu `Flatpak`:** **Flatpak apps don't automatically install GNOME Shell extensions**; need separate app + `flatpak` + `flathub` packaging, not direct extension submission.  
-**Ubuntu Software:** can show Flatpak/Snap/DEB apps, not automatically GNOME extension upload.  
+**Ubuntu `Flatpak`:** **Flatpak apps don't automatically install GNOME Shell extensions**; need separate app + `flatpak` + `flathub` packaging, not direct extension submission.
+**Ubuntu Software:** can show Flatpak/Snap/DEB apps, not automatically GNOME extension upload.
 **Ubuntu `apt` + `dpkg` + `/usr/share/gnome-shell/extensions` + `/usr/local/share/gnome-shell/extensions` + `~/.local/share/gnome-shell/extensions`.**
 
 ### 3.3 Fedora
@@ -268,7 +268,7 @@ Homebrew + notarized DMG/PKG + Mac App Store packaging
 ## 8. Contact + attribution
 
 - **Made by:** المعلم رشدان.
-- **Created under user supervision:** Mostafa Yasser / `mostafaYasserDev`.
+- **Created under the supervision of:** م. مصطفى ياسر / `M. Mostafa Yasser` / `mostafaYasserDev`.
 - **Contact link:** `https://t.me/almoaledrashdan_bot?start=feedback`.
 - **Telegram channel:** `https://t.me/mostafaYasserDev`.
 - **GitHub:** `https://github.com/mostafaYasserDev/stay-awake`.

@@ -1,12 +1,12 @@
 {
   "uuid": "stay-awake@mostafayasserdev",
   "name": "ابق مستيقظاً / Stay awake",
-  "description": "ابق مستيقظاً / Stay awake: keep the computer running; choose screen-off, screen-on, or unchanged; always or timed; block sleep and optional shutdown/lid/power actions; screen/keyboard power saving; restore originals. Made by المعلم رشدان under user supervision. Contact: https://t.me/almoaledrashdan_bot?start=feedback · Channel: https://t.me/mostafaYasserDev",
+  "description": "ابق مستيقظاً / Stay awake: normal screen or screen-off/on/unchanged; no sleep; no shutdown; no lid; screen-auto + always/timed; Arabic/English RTL; fonts; 5 icons; panel + quick settings. Made by المعلم رشدان under the supervision of M. Mostafa Yasser.",
   "shell-version": [
     "50"
   ],
-  "version": 2,
-  "version-name": "0.1.1",
+  "version": 3,
+  "version-name": "0.1.2",
   "url": "https://github.com/mostafaYasserDev/stay-awake",
   "settings-schema": "org.gnome.shell.extensions.stay-awake",
   "gettext-domain": "stay-awake"

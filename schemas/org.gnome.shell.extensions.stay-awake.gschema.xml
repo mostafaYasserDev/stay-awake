@@ -13,6 +13,51 @@
       <description>Show an icon in GNOME Quick Settings panel on the right.</description>
     </key>
 
+    <key name="language" type="s">
+      <default>'system'</default>
+      <summary>Extension language</summary>
+      <description>system follows device; ar Arabic RTL; en English LTR.</description>
+      <choices>
+        <choice value="system"/>
+        <choice value="ar"/>
+        <choice value="en"/>
+      </choices>
+    </key>
+
+    <key name="font-family" type="s">
+      <default>'system'</default>
+      <summary>Font family</summary>
+      <description>Interface font; system uses GNOME font; IBM Plex Sans Arabic recommended.</description>
+      <choices>
+        <choice value="system"/>
+        <choice value="IBM Plex Sans Arabic"/>
+        <choice value="Noto Sans Arabic"/>
+        <choice value="Noto Naskh Arabic"/>
+        <choice value="Cairo"/>
+        <choice value="Amiri"/>
+      </choices>
+    </key>
+
+    <key name="font-size" type="i">
+      <default>11</default>
+      <summary>Font size</summary>
+      <description>Interface font size in pixels; 9 to 24.</description>
+      <range min="9" max="24"/>
+    </key>
+
+    <key name="icon-choice" type="s">
+      <default>'stay-awake-1'</default>
+      <summary>Icon choice</summary>
+      <description>One of five custom icons.</description>
+      <choices>
+        <choice value="stay-awake-1"/>
+        <choice value="stay-awake-2"/>
+        <choice value="stay-awake-3"/>
+        <choice value="stay-awake-4"/>
+        <choice value="stay-awake-5"/>
+      </choices>
+    </key>
+
     <key name="mode" type="s">
       <default>'always'</default>
       <summary>Duration mode</summary>
@@ -31,10 +76,11 @@
     </key>
 
     <key name="screen-mode" type="s">
-      <default>'screen-off'</default>
+      <default>'screen-auto'</default>
       <summary>Screen policy</summary>
-      <description>screen-off turns display off; screen-on keeps display on; unchanged does not change display.</description>
+      <description>screen-auto normal screen + no sleep; screen-off always off; screen-on always on + no idle; unchanged.</description>
       <choices>
+        <choice value="screen-auto"/>
         <choice value="screen-off"/>
         <choice value="screen-on"/>
         <choice value="unchanged"/>

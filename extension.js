@@ -1,11 +1,13 @@
 'use strict';
 
+import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {QuickToggle, SystemIndicator} from 'resource:///org/gnome/shell/ui/quickSettings.js';
+import {tr, currentLanguage, fontFamily, fontSize, iconChoice} from './i18n.js';
 
 const UUID = 'stay-awake@mostafayasserdev';
 const SETTINGS_SCHEMA = 'org.gnome.shell.extensions.stay-awake';
@@ -54,10 +56,10 @@ function formatRemaining(milliseconds) {
 }
 
 function normalizeScreenMode(value) {
-    if (value === 'screen-on' || value === 'unchanged')
+    if (value === 'screen-auto' || value === 'screen-off' || value === 'screen-on' || value === 'unchanged')
         return value;
 
-    return 'screen-off';
+    return 'screen-auto';
 }
 
 function logError(context, error) {
@@ -322,6 +324,7 @@ class StayAwakeManager {
         this._inhibitorFd = null;
         this._snapshot = null;
         this._screenModeDuringActive = 'unchanged';
+        this._keyboardDimmed = false;
         this._powerSaveChangedId = null;
         this._wakeUpScreenId = null;
         this._timeoutId = null;
@@ -464,9 +467,38 @@ class StayAwakeManager {
         }
     }
 
+    async _syncKeyboardBacklightWithScreen() {
+        if (!this._active || this._restoring || this._screenModeDuringActive !== 'screen-auto')
+            return;
+
+        const snapshot = this._snapshot;
+        if (!snapshot?.keyboardBacklightOff || typeof snapshot.keyboardBrightness !== 'number')
+            return;
+
+        if (await getPowerSaveMode() === SCREEN_ON) {
+            if (this._keyboardDimmed) {
+                this._keyboardDimmed = false;
+                await setKeyboardBrightness(snapshot.keyboardBrightness);
+            }
+        } else if (!this._keyboardDimmed) {
+            this._keyboardDimmed = true;
+            await setKeyboardBrightness(0);
+        }
+    }
+
     async _reapplyScreenPolicy() {
         if (!this._active || this._restoring || this._screenModeDuringActive === 'unchanged')
             return;
+
+        if (this._screenModeDuringActive === 'screen-auto') {
+            try {
+                await this._syncKeyboardBacklightWithScreen();
+            } catch (error) {
+                logError('Cannot sync keyboard backlight with screen', error);
+            }
+
+            return;
+        }
 
         let desiredMode;
         if (this._screenModeDuringActive === 'screen-off')
@@ -504,15 +536,15 @@ class StayAwakeManager {
             changedPowerKeys.push(key);
         }
 
-        let screenModeSetting = 'screen-off';
+        let screenModeSetting = 'screen-auto';
         try {
             screenModeSetting = this._settings.get_string('screen-mode');
         } catch (_error) {
-            // Fall back to screen-off.
+            // Fall back to normal screen + no sleep.
         }
 
         const screenMode = normalizeScreenMode(screenModeSetting);
-        let keyboardBacklightOff = screenMode === 'screen-off';
+        let keyboardBacklightOff = screenMode === 'screen-off' || screenMode === 'screen-auto';
         try {
             keyboardBacklightOff = keyboardBacklightOff && this._settings.get_boolean('keyboard-backlight-off');
         } catch (_error) {
@@ -561,12 +593,19 @@ class StayAwakeManager {
 
             Gio.Settings.sync();
 
-            if (snapshot.screenMode === 'screen-off') {
+            this._keyboardDimmed = false;
+
+            if (snapshot.screenMode === 'screen-auto') {
+                this._screenModeDuringActive = 'screen-auto';
+                await this._syncKeyboardBacklightWithScreen();
+            } else if (snapshot.screenMode === 'screen-off') {
                 this._screenModeDuringActive = 'screen-off';
                 await setPowerSaveMode(SCREEN_OFF);
 
                 if (snapshot.keyboardBacklightOff && snapshot.keyboardBrightness !== null)
                     await setKeyboardBrightness(0);
+
+                this._keyboardDimmed = snapshot.keyboardBacklightOff && snapshot.keyboardBrightness !== null;
             } else if (snapshot.screenMode === 'screen-on') {
                 this._screenModeDuringActive = 'screen-on';
                 await setPowerSaveMode(SCREEN_ON);
@@ -605,6 +644,7 @@ class StayAwakeManager {
         this._disconnectPowerSaveEvents();
         this._stopDurationTimer();
         this._screenModeDuringActive = 'unchanged';
+        this._keyboardDimmed = false;
         this._snapshot = null;
         this._setState(false);
     }
@@ -649,6 +689,7 @@ class StayAwakeManager {
             this._inhibitorFd = null;
             this._snapshot = null;
             this._screenModeDuringActive = 'unchanged';
+            this._keyboardDimmed = false;
             this._setState(false);
             this._busy = false;
             this._cancelRequested = false;
@@ -710,30 +751,36 @@ class StayAwakeManager {
     }
 }
 
+function cssFontFamily(value) {
+    return `"${String(value).replace(/(["\\])/g, '\\$1')}"`;
+}
+
 const StayAwakeToggle = GObject.registerClass(
 class StayAwakeToggle extends QuickToggle {
     _init() {
         super._init({
-            title: 'ابق مستيقظاً',
-            iconName: 'display-brightness-symbolic',
+            title: tr('app.name', 'system'),
+            iconName: 'stay-awake-1',
             toggleMode: true,
         });
 
         try {
-            this.subtitle = 'الشاشة مطفية · العمل يظل شغال';
+            this.subtitle = tr('app.subtitle.inactive', 'system');
         } catch (_error) {
-            // Subtitle is optional on older GNOME Shell versions.
+            // Subtitle is optional.
         }
     }
 });
 
 const StayAwakeIndicator = GObject.registerClass(
 class StayAwakeIndicator extends SystemIndicator {
-    _init() {
+    _init(iconDirectory = '') {
         super._init();
 
+        this._iconDirectory = iconDirectory;
+
         this._indicator = this._addIndicator();
-        this._indicator.icon_name = 'display-brightness-symbolic';
+        this._indicator.icon_name = 'stay-awake-1';
         this._indicator.visible = true;
 
         this._toggle = new StayAwakeToggle();
@@ -744,12 +791,55 @@ class StayAwakeIndicator extends SystemIndicator {
         this._toggle.set_checked(active);
         this._indicator.visible = panelIconVisible;
 
-        if (subtitle !== null) {
-            try {
-                this._toggle.subtitle = subtitle;
-            } catch (_error) {
-                // Subtitle is optional.
+        if (subtitle !== null)
+            this._toggle.subtitle = subtitle;
+    }
+
+    applyTheme(settings = null) {
+        const language = currentLanguage(settings);
+        const direction = language === 'ar' ? Clutter.TextDirection.RTL : Clutter.TextDirection.LTR;
+        const title = tr('app.name', language);
+
+        this._toggle.title = title;
+        this._toggle.set_text_direction(direction);
+        this._toggle._title?.set_text_direction(direction);
+        this._toggle._subtitle?.set_text_direction(direction);
+        this._toggle._title?.set_x_align(Clutter.ActorAlign.START);
+        this._toggle._subtitle?.set_x_align(Clutter.ActorAlign.START);
+
+        let style = `font-size: ${fontSize(settings)}px;`;
+        const family = fontFamily(settings);
+        if (family !== 'system')
+            style += ` font-family: ${cssFontFamily(family)};`;
+
+        this._toggle.style = style;
+        if (this._toggle._title)
+            this._toggle._title.style = style;
+        if (this._toggle._subtitle)
+            this._toggle._subtitle.style = style;
+
+        const choice = iconChoice(settings);
+        let customIconSet = false;
+
+        if (this._iconDirectory) {
+            const iconPath = GLib.build_filenamev([this._iconDirectory, `${choice}.svg`]);
+            const iconFile = Gio.File.new_for_path(iconPath);
+
+            if (iconFile.query_exists(null)) {
+                const icon = Gio.FileIcon.new(iconFile);
+                this._toggle.gicon = icon;
+                this._toggle.iconName = choice;
+                this._indicator.gicon = icon;
+                this._indicator.icon_name = choice;
+                customIconSet = true;
             }
+        }
+
+        if (!customIconSet) {
+            this._toggle.gicon = null;
+            this._toggle.iconName = choice;
+            this._indicator.gicon = null;
+            this._indicator.icon_name = choice;
         }
     }
 
@@ -763,37 +853,50 @@ export default class StayAwakeExtension extends Extension {
         if (!this._indicator)
             return;
 
-        const screenMode = this._settings?.get_string('screen-mode') ?? 'screen-off';
-        let subtitle;
-        let screenText = 'الشاشة بدون تغيير · لا نوم';
+        const settings = this._settings;
+        const screenMode = settings?.get_string('screen-mode') ?? 'screen-auto';
+        let screenText = tr('app.subtitle.unchanged', settings);
 
-        if (screenMode === 'screen-off')
-            screenText = 'الشاشة مطفية · العمل يظل شغال';
+        if (screenMode === 'screen-auto')
+            screenText = tr('app.subtitle.screen-auto', settings);
+        else if (screenMode === 'screen-off')
+            screenText = tr('app.subtitle.screen-off', settings);
         else if (screenMode === 'screen-on')
-            screenText = 'الشاشة شغالة · لا نوم';
+            screenText = tr('app.subtitle.screen-on', settings);
 
+        let subtitle;
         if (active) {
             subtitle = screenText;
 
-            if (this._settings?.get_string('mode') === 'timed' && this._manager?.expiresAt) {
+            if (settings?.get_string('mode') === 'timed' && this._manager?.expiresAt) {
                 const remaining = Math.max(0, this._manager.expiresAt - Date.now());
-                subtitle = `متبقي ${formatRemaining(remaining)} · ${screenText}`;
+                subtitle = `${tr('app.subtitle.remaining', settings)} ${formatRemaining(remaining)} · ${screenText}`;
             }
         } else {
-            const mode = this._settings?.get_string('mode') ?? 'always';
-            const minutes = this._settings?.get_int('duration-minutes') ?? 30;
+            const mode = settings?.get_string('mode') ?? 'always';
+            const minutes = settings?.get_int('duration-minutes') ?? 30;
             subtitle = mode === 'timed'
-                ? `مؤقت ${minutes} دقيقة · ${screenText}`
-                : `دائم · ${screenText}`;
+                ? `${tr('app.subtitle.timed', settings)} ${minutes} · ${screenText}`
+                : `${tr('app.subtitle.always', settings)} · ${screenText}`;
         }
 
-        const panelIconVisible = this._settings?.get_boolean('show-panel-icon') ?? true;
+        const panelIconVisible = settings?.get_boolean('show-panel-icon') ?? true;
         this._indicator.sync(active, subtitle, panelIconVisible);
+        this._indicator.applyTheme(settings);
     }
 
     async enable() {
         this._settings = this.getSettings();
-        this._indicator = new StayAwakeIndicator();
+
+        let extensionPath = '';
+        try {
+            extensionPath = this.dir?.get_path?.() ?? this.path ?? '';
+        } catch (_error) {
+            extensionPath = this.path ?? '';
+        }
+
+        const iconDirectory = extensionPath ? GLib.build_filenamev([extensionPath, 'icons']) : '';
+        this._indicator = new StayAwakeIndicator(iconDirectory);
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
 
         this._manager = new StayAwakeManager(this._settings, active => {
@@ -815,6 +918,10 @@ export default class StayAwakeExtension extends Extension {
         this._additionalSettingChangedIds = [];
         for (const key of [
             'show-panel-icon',
+            'language',
+            'font-family',
+            'font-size',
+            'icon-choice',
             'mode',
             'duration-minutes',
             'screen-mode',

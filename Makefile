@@ -15,6 +15,8 @@ pack: check
 	mkdir -p dist
 	gnome-extensions pack . \
 		--schema=$(SCHEMA) \
+		--extra-source=i18n.js \
+		--extra-source=icons \
 		--force \
 		--out-dir=dist
 

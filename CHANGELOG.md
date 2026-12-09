@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.2
+
+- **`screen-auto` corrected + default:** normal work; no forced screen-off/on; screen can blank when idle/lid closed and light when reopened; no sleep/shutdown; lid/power protection.
+- `screen-off`, `screen-on`, `unchanged`, `screen-auto`.
+- keyboard backlight sync + restore for `screen-auto`, `screen-off`.
+- `screen-off` / `screen-on` optional forced policies.
+- Bilingual Arabic/English; `language=system`; Arabic RTL; English LTR.
+- `font-family`, `font-size`; recommended `IBM Plex Sans Arabic`.
+- 5 custom icons + `icon-choice`.
+- `show-panel-icon`.
+- `mode=always`, `mode=timed`, `mode=disable`; `duration-minutes`; quick presets 3/6/9/12h; `Disable`.
+- Clear instructions.
+- Linux GNOME; Windows `ScreenMode`, `DurationMode`, `DurationMinutes`, `PreventLidSleep`, `Language`, `FontFamily`, `FontSize`, quick presets; macOS `screen-auto`, `screen-off`, `screen-on`, `unchanged`, `mode`, `duration`, `language`.
+- Attribution `M. Mostafa Yasser / م. مصطفى ياسر`.
+
 ## 0.1.1
 
 - `QuickSettings` panel icon always available + `show-panel-icon`.

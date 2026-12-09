@@ -1,10 +1,10 @@
 # ابق مستيقظاً / Stay awake
 
-**الاسم العربي:** ابق مستيقظاً  
-**English name:** Stay awake  
+**الاسم العربي:** ابق مستيقظاً
+**English name:** Stay awake
 **الهدف:** الجهاز **لا يدخل `sleep`**، والعمل والتواصل يظلان شغالين؛ يمكنك اختيار إطفاء الشاشة لتوفير الطاقة، إبقاؤها شغالة، أو عدم تغييرها.
 
-إضافة **GNOME Shell** لنظام **Ubuntu 26.04 / GNOME Shell 50**، مع نسخ تجريبية منفصلة لـ **Windows** و**macOS**.  
+إضافة **GNOME Shell** لنظام **Ubuntu 26.04 / GNOME Shell 50**، مع نسخ تجريبية منفصلة لـ **Windows** و**macOS**.
 ليست إضافة عامة لكل Linux، وليست برنامج حماية للبطارية أو الحرارة.
 
 ---
@@ -23,10 +23,11 @@
   - `handle-suspend-key`
   - `handle-hibernate-key`
 - **سياسة الشاشة `screen-mode`:**
-  - `screen-off`: `PowerSaveMode=META_POWER_SAVE_OFF`, `idle` inhibitor غير مستخدم، keyboard backlight يُطفأ إن كان مدعومًا واختيار `keyboard-backlight-off`.
+  - `screen-auto` **(الافتراضي):** لا نفرض إطفاء الشاشة ولا إبقاؤها شغالة؛ يعمل المستخدم بشكل طبيعي. إذا أطفئت الشاشة عند الخمول أو غلق الغطاء، تنير عند الفتح/اللمس؛ لا `sleep`. `idle` inhibitor غير مستخدم.
+  - `screen-off`: `PowerSaveMode=META_POWER_SAVE_OFF`, keyboard backlight يُطفأ إن كان مدعومًا واختيار `keyboard-backlight-off`.
   - `screen-on`: `PowerSaveMode=META_POWER_SAVE_ON`, `idle` inhibitor يمنع إطفاء الشاشة.
   - `unchanged`: لا نغير `PowerSaveMode`, لا keyboard backlight.
-- `keyboard backlight` original يُستعاد في `screen-off`, ولا يُلمس في باقي السياسات.
+- `keyboard backlight` original يُستعاد في `screen-auto`, `screen-off`, `screen-on`, `unchanged` عند الإلغاء إن غُيّر؛ في `screen-auto` تُطفأ عند الشاشة مطفية وتستعيد عند الشاشة تنير.
 - `lid-close-ac-action=nothing`.
 - `lid-close-battery-action=nothing`.
 - `sleep-inactive-ac-type=nothing`.
@@ -35,16 +36,16 @@
 - `screen lock` لا يُلغى.
 - `network`, `Wi-Fi`, `Bluetooth`, `OpenCode`, `opencode-telegram`, `GSConnect`, `GNOME Remote Desktop`, `SSH`, تطبيقات الخلفية لا تُطفأ.
 - `screen off` لا يعني إيقاف `CPU`, `GPU`, downloads, uploads, `ffmpeg`, `sync`, `rsync`, `tar`, `scp`, `sftp`, `ftp`, `http`, `https`, `git`, `docker`, `podman`, `kubernetes`, `database`, `server`, `bot`, `scheduled tasks`, `reminders`, `OpenCode`, `Telegram`.
-- `idle` inhibitor مفعّل **فقط** في `screen-on`; في `screen-off` لا نمنع إطفاء الشاشة، بل نفرض إطفاؤها.
+- `idle` inhibitor مفعّل **فقط** في `screen-on`. في `screen-auto`, `screen-off`, `unchanged` لا نمنع إطفاء الشاشة؛ في `screen-off` نفرض إطفاؤها.
 - **المدة `mode`:**
   - `always`: شغال حتى الإلغاء اليدوي.
   - `timed`: يلغي نفسه تلقائيًا بعد `duration-minutes`، ويمكن الإلغاء قبلها.
 - **الظهور `show-panel-icon`:** إظهار/إخفاء أيقونة GNOME Quick Settings على اليمين؛ لا يوقف الوضع بإخفاء الأيقونة.
 
-**الاسم المختار:** `ابق مستيقظاً / Stay awake`.  
-**المعرّف الداخلي:** `stay-awake@mostafayasserdev`.  
-**Schema:** `org.gnome.shell.extensions.stay-awake`.  
-**Icon:** `display-brightness-symbolic`.  
+**الاسم المختار:** `ابق مستيقظاً / Stay awake`.
+**المعرّف الداخلي:** `stay-awake@mostafayasserdev`.
+**Schema:** `org.gnome.shell.extensions.stay-awake`.
+**Icon:** `stay-awake-1` + 4 custom choices; `show-panel-icon`.
 **Location:** `~/.local/share/gnome-shell/extensions/stay-awake@mostafayasserdev`.
 
 ---
@@ -72,8 +73,8 @@ make install
 
 ثم:
 
-1. **Wayland:** سجّل خروجك وادخل مرة أخرى.  
-2. **X11:** `Alt+F2`, اكتب `r`, `Enter`, أو أعد تشغيل GNOME Shell بطريقة آمنة.  
+1. **Wayland:** سجّل خروجك وادخل مرة أخرى.
+2. **X11:** `Alt+F2`, اكتب `r`, `Enter`, أو أعد تشغيل GNOME Shell بطريقة آمنة.
 3. فعّل الإضافة:
 
 ```sh
@@ -96,13 +97,13 @@ gnome-extensions enable stay-awake@mostafayasserdev
 
 ### طريقة ج: التحميل من GitHub Releases
 
-**Published:** [`v0.1.1`](https://github.com/mostafaYasserDev/stay-awake/releases/tag/v0.1.1).
+**Published:** [`v0.1.2`](https://github.com/mostafaYasserDev/stay-awake/releases/tag/v0.1.2).
 
-**Asset:** [`stay-awake@mostafayasserdev.shell-extension.zip`](https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.1/stay-awake%40mostafayasserdev.shell-extension.zip).
+**Asset:** [`stay-awake@mostafayasserdev.shell-extension.zip`](https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.2/stay-awake%40mostafayasserdev.shell-extension.zip).
 
 ```sh
 wget -O stay-awake@mostafayasserdev.shell-extension.zip \
-  'https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.1/stay-awake%40mostafayasserdev.shell-extension.zip'
+  'https://github.com/mostafaYasserDev/stay-awake/releases/download/v0.1.2/stay-awake%40mostafayasserdev.shell-extension.zip'
 
 gnome-extensions install stay-awake@mostafayasserdev.shell-extension.zip --force
 glib-compile-schemas "$HOME/.local/share/gnome-shell/extensions/stay-awake@mostafayasserdev/schemas"
@@ -136,7 +137,7 @@ python3 -m json.tool metadata.json
 1. افتح `Quick Settings` من شريط الحالة على اليمين.
 2. ابحث عن `ابق مستيقظاً`.
 3. فعّل الزر.
-4. حسب `screen-mode`, الشاشة تُطفأ / تظل شغالة / لا تتغير؛ الجهاز يظل شغالًا.
+4. حسب `screen-mode`, الشاشة تعمل بشكل طبيعي / تُطفأ دائمًا / تظل شغالة / لا تتغير؛ الجهاز يظل شغالًا.
 5. الشاشة يمكن أن تكون `locked`، و`lid closed`.
 6. لإطفاء الوضع اضغط الزر مرة ثانية، أو أطفئه من `GSettings`, أو أطفئ الإضافة؛ في `timed` يتم الإطفاء تلقائيًا بعد `duration-minutes`.
 7. `show-panel-icon` يتحكم بأيقونة الشريط فقط، ولا يلغي الخيار.
@@ -156,6 +157,8 @@ gnome-extensions enable stay-awake@mostafayasserdev
 
 ### الإعدادات
 
+تفاصيل الخطوط + اللغة + الأيقونات: [docs/FONTS-ICONS.md](docs/FONTS-ICONS.md).
+
 ```sh
 gnome-extensions prefs stay-awake@mostafayasserdev
 ```
@@ -164,10 +167,14 @@ gnome-extensions prefs stay-awake@mostafayasserdev
 |---|---|---|
 | `enabled` | `false` | تشغيل/إلغاء |
 | `show-panel-icon` | `true` | إظهار أيقونة في شريط GNOME على اليمين |
+| `language` | `system` | `system` / `ar` / `en`; العربية RTL؛ الافتراضي يتبع الجهاز |
+| `font-family` | `system` | `system`, `IBM Plex Sans Arabic`, `Noto Sans Arabic`, `Noto Naskh Arabic`, `Cairo`, `Amiri` |
+| `font-size` | `11` | حجم الخط 9–24 |
+| `icon-choice` | `stay-awake-1` | اختيار واحد من 5 أيقونات |
 | `mode` | `always` | `always` دائم / `timed` مؤقت |
-| `duration-minutes` | `30` | المدة في `timed`; من 1 دقيقة إلى 7 أيام |
-| `screen-mode` | `screen-off` | `screen-off` / `screen-on` / `unchanged` |
-| `keyboard-backlight-off` | `true` | في `screen-off`: إطفاء إضاءة لوحة المفاتيح واسترجاعها |
+| `duration-minutes` | `30` | المدة في `timed`; من 1 دقيقة إلى 7 أيام; اختصارات 3/6/9/12 ساعة + `Disable` |
+| `screen-mode` | `screen-auto` | `screen-auto`, `screen-off`, `screen-on`, `unchanged` |
+| `keyboard-backlight-off` | `true` | في `screen-auto`, `screen-off`: إطفاء إضاءة لوحة المفاتيح واسترجاعها |
 | `inhibit-shutdown` | `true` | منع طلبات الإغلاق/إعادة التشغيل العادية + reboot key |
 | `inhibit-lid` | `true` | منع تأثير غلق الغطاء |
 | `inhibit-power-keys` | `true` | منع power/suspend/hibernate keys |
@@ -176,9 +183,20 @@ CLI examples:
 
 ```sh
 gsettings set org.gnome.shell.extensions.stay-awake show-panel-icon true
+gsettings set org.gnome.shell.extensions.stay-awake language system
+gsettings set org.gnome.shell.extensions.stay-awake language ar
+gsettings set org.gnome.shell.extensions.stay-awake language en
+gsettings set org.gnome.shell.extensions.stay-awake font-family 'IBM Plex Sans Arabic'
+gsettings set org.gnome.shell.extensions.stay-awake font-size 13
+gsettings set org.gnome.shell.extensions.stay-awake icon-choice stay-awake-4
 gsettings set org.gnome.shell.extensions.stay-awake mode always
 gsettings set org.gnome.shell.extensions.stay-awake mode timed
 gsettings set org.gnome.shell.extensions.stay-awake duration-minutes 60
+gsettings set org.gnome.shell.extensions.stay-awake duration-minutes 180
+gsettings set org.gnome.shell.extensions.stay-awake duration-minutes 360
+gsettings set org.gnome.shell.extensions.stay-awake duration-minutes 540
+gsettings set org.gnome.shell.extensions.stay-awake duration-minutes 720
+gsettings set org.gnome.shell.extensions.stay-awake screen-mode screen-auto
 gsettings set org.gnome.shell.extensions.stay-awake screen-mode screen-off
 gsettings set org.gnome.shell.extensions.stay-awake screen-mode screen-on
 gsettings set org.gnome.shell.extensions.stay-awake screen-mode unchanged
@@ -188,7 +206,7 @@ gsettings set org.gnome.shell.extensions.stay-awake inhibit-lid true
 gsettings set org.gnome.shell.extensions.stay-awake inhibit-power-keys true
 ```
 
-الوضع `screen-on` يمنع `idle` + `sleep`; في `screen-off` لا يمنع `idle`، بل يفرض `PowerSaveMode=OFF`.
+الوضع `screen-auto` هو الوضع الذي طلبته: لا يمنع `idle` ولا يفرض شاشة مطفية/شغالة؛ يمنع `sleep`, `shutdown`, `lid`, `power` بالخيارات. `screen-on` يمنع `idle` + `sleep`؛ `screen-off` يفرض `PowerSaveMode=OFF`.
 
 تغيير `screen-mode`, `inhibit-*`, `keyboard-backlight-off` أثناء التشغيل يعيد `restart()` الآمن: إلغاء واسترجاع originals ثم إعادة تفعيل بالإعدادات الجديدة. `mode`, `duration-minutes` يعيدان تشغيل timer؛ `show-panel-icon`, `screen-mode`, `mode`, `duration-minutes` تحدّث العرض.
 
@@ -207,8 +225,8 @@ gsettings set org.gnome.shell.extensions.stay-awake inhibit-power-keys true
 - `recovery.json` يُحذف عند الاسترجاع الناجح.
 - `disable twice` يجب أن يكون آمنًا.
 
-**Recovery file:** `~/.cache/stay-awake/recovery.json`.  
-إذا انهارت GNOME Shell أو الإضافة قبل الاسترجاع، `recover()` يحاول قراءة snapshot عند `enable`.  
+**Recovery file:** `~/.cache/stay-awake/recovery.json`.
+إذا انهارت GNOME Shell أو الإضافة قبل الاسترجاع، `recover()` يحاول قراءة snapshot عند `enable`.
 إذا فشل الاسترجاع، يبقى `recovery.json`, ويُطبع `Recovery snapshot kept`. لا تحذفه قبل إعادة الاسترجاع.
 
 لفحص الحالة:
@@ -253,7 +271,7 @@ org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type=nothing
 systemd-logind sleep inhibitor=block
 ```
 
-`sleep` inhibitor يمنع `suspend`, `hibernate`, `sleep`, idle sleep، `lid`, `power`, `suspend`, `hibernate` key handling إن طُلب.  
+`sleep` inhibitor يمنع `suspend`, `hibernate`, `sleep`, idle sleep، `lid`, `power`, `suspend`, `hibernate` key handling إن طُلب.
 `idle` inhibitor **غير** مفعّل للسماح بإطفاء الشاشة.
 
 ### `lid closed`
@@ -277,7 +295,7 @@ PowerKeyIgnoreInhibited
 HibernateKeyIgnoreInhibited
 ```
 
-`external monitor`, `dock`, `external power`, `battery`, `AC`, `lid open`, `lid close`, `hardware lid event` تختلف بالعتاد.  
+`external monitor`, `dock`, `external power`, `battery`, `AC`, `lid open`, `lid close`, `hardware lid event` تختلف بالعتاد.
 **على بعض الأجهزة غلق الغطاء يطفئ الشاشة من hardware، وهذا مناسبنا؛ لا يمكن للبرنامج إبقاء backlight مضيئة إن غلق hardware الشاشة.**
 
 ### `shutdown`
@@ -290,14 +308,14 @@ HibernateKeyIgnoreInhibited
 
 ### `screen lock`
 
-`screen lock` لا يوقف العمليات.  
-`PowerSaveMode=OFF` يطفأ الشاشة.  
-`screen lock` + `screen off` يعملان معًا.  
+`screen lock` لا يوقف العمليات.
+`PowerSaveMode=OFF` يطفأ الشاشة.
+`screen lock` + `screen off` يعملان معًا.
 للوصول البعيد، `screen lock` قد يؤثر على `GNOME Remote Desktop`, `VNC`, `RDP`, `SSH`, `GSConnect`, `Telegram`, `OpenCode` حسب الخدمة؛ **الشاشة المطفية لا تعني الوصول للشاشة، بل إبقاء المساعد والمهام شغالين.**
 
 ### `opencode-telegram`
 
-إذا كان `opencode-telegram.service` يعمل، الشاشة المطفية + no sleep لا توقفه.  
+إذا كان `opencode-telegram.service` يعمل، الشاشة المطفية + no sleep لا توقفه.
 تأكد:
 
 ```sh
@@ -307,18 +325,18 @@ systemctl --user status opencode-telegram.service
 journalctl --user -u opencode-telegram.service -f
 ```
 
-اختبر رسالة نصية أو صوتية من Telegram أثناء `screen-off`, `lock`, `lid closed`, وتأكد الرد.  
+اختبر رسالة نصية أو صوتية من Telegram أثناء `screen-off`, `lock`, `lid closed`, وتأكد الرد.
 `screen shot`, `screenshot`, `screen reading`, `screen control`, `remote desktop`, `remote screen`, `screen capture`, `screen sharing`, `screen lock`, `screen`, `camera`, `microphone`, `audio`, `voice`, `screen saver`, `idle`, `sleep`, `shutdown`, `suspend`, `hibernate`, `network`, `Wi-Fi`, `Bluetooth`, `OpenCode`, `Telegram`, `GNOME`, `session`, `remote`, `bot`, `assistant`, `screen`, `screen off`, `screen blank` تختلف لكل خدمة.
 
 ---
 
 ## 6. توفير الطاقة
 
-الشاشة `OFF`, `keyboard backlight` `0`, `DPMS`, `PowerSaveMode`, `screen`, `display`, `rendering`, `GPU`, `backlight`, `LED`, `OLED`, `LCD`.  
-إطفاء الشاشة يوفر `P_screen`, لا `P_other`.  
-الجهاز يظل يستهلك طاقة `CPU`, `GPU`, `SSD`, `Wi-Fi`, `Bluetooth`, `RAM`, `charger`, `fan`, `keyboard`, `touchpad`, `webcam`, `audio`, `network`, `OpenCode`, `Telegram`, `workload`.  
-**`caffeinate`, `SetThreadExecutionState`, `systemd-inhibit`, `PowerSaveMode`, `screen off`, `screen lock` لا تخلق طاقة.**  
-للعمل 24 ساعة، وصّل الشاحن إن لزم، واحسب `P * t`, `Wh`, `kWh`, `battery`, `efficiency`, `usable_fraction`.  
+الشاشة `OFF`, `keyboard backlight` `0`, `DPMS`, `PowerSaveMode`, `screen`, `display`, `rendering`, `GPU`, `backlight`, `LED`, `OLED`, `LCD`.
+إطفاء الشاشة يوفر `P_screen`, لا `P_other`.
+الجهاز يظل يستهلك طاقة `CPU`, `GPU`, `SSD`, `Wi-Fi`, `Bluetooth`, `RAM`, `charger`, `fan`, `keyboard`, `touchpad`, `webcam`, `audio`, `network`, `OpenCode`, `Telegram`, `workload`.
+**`caffeinate`, `SetThreadExecutionState`, `systemd-inhibit`, `PowerSaveMode`, `screen off`, `screen lock` لا تخلق طاقة.**
+للعمل 24 ساعة، وصّل الشاحن إن لزم، واحسب `P * t`, `Wh`, `kWh`, `battery`, `efficiency`, `usable_fraction`.
 التفاصيل + المعادلات + قراءة حالية: [docs/CALCULATIONS.md](docs/CALCULATIONS.md).
 
 **الحساب السريع:**
@@ -369,30 +387,58 @@ extra_time = t_off - t_on
 
 ```powershell
 .\windows\StayAwake.ps1
+.\windows\StayAwake.ps1 -ScreenMode screen-auto
+.\windows\StayAwake.ps1 -ScreenMode screen-off
+.\windows\StayAwake.ps1 -ScreenMode screen-on
+.\windows\StayAwake.ps1 -ScreenMode unchanged
+.\windows\StayAwake.ps1 -DurationMode timed -DurationMinutes 180
+.\windows\StayAwake.ps1 -DurationMode timed -DurationMinutes 360
+.\windows\StayAwake.ps1 -DurationMode timed -DurationMinutes 540
+.\windows\StayAwake.ps1 -DurationMode timed -DurationMinutes 720
+.\windows\StayAwake.ps1 -DurationMode disable
+.\windows\StayAwake.ps1 -DurationMode always
 .\windows\StayAwake.ps1 -PreventLidSleep
+.\windows\StayAwake.ps1 -Language ar
+.\windows\StayAwake.ps1 -Language en
+.\windows\StayAwake.ps1 -FontFamily 'IBM Plex Sans Arabic' -FontSize 14
 ```
 
 أو:
 
 ```cmd
-windows\stay-awake.cmd
-windows\stay-awake.cmd -PreventLidSleep
+windows\stay-awake.cmd -ScreenMode screen-auto -DurationMode timed -DurationMinutes 180
+windows\stay-awake.cmd -ScreenMode screen-off -PreventLidSleep
 ```
 
-`Ctrl+C` للإلغاء والاسترجاع.  
-المتطلبات: `PowerShell`, `powercfg`, `SendMessage`, `SetThreadExecutionState`, صلاحيات قراءة/كتابة `SUB_BUTTONS LIDACTION` إن استخدمت `-PreventLidSleep`.  
-**ليس GNOME Quick Settings.**  
+`Ctrl+C` للإلغاء والاسترجاع.
+المتطلبات: `PowerShell`, `powercfg`, `SendMessage`, `SetThreadExecutionState`, صلاحيات قراءة/كتابة `SUB_BUTTONS LIDACTION` إن استخدمت `-PreventLidSleep`.
+`ScreenMode`, `DurationMode`, `DurationMinutes`, `Language`, `FontFamily`, `FontSize`.
+**ليس GNOME Quick Settings.**
 **منع الإغلاق الكامل على Windows غير مضمون في هذا السكريبت.**
+**`IconChoice` + visual icons + always-on-top tray + full preferences need native app.**
 
 ### macOS experimental
 
 ```sh
 sh macos/stay-awake.sh
+sh macos/stay-awake.sh --screen-mode screen-auto
+sh macos/stay-awake.sh --screen-mode screen-off
+sh macos/stay-awake.sh --screen-mode screen-on
+sh macos/stay-awake.sh --screen-mode unchanged
+sh macos/stay-awake.sh --mode timed --duration-minutes 180
+sh macos/stay-awake.sh --mode timed --duration-minutes 360
+sh macos/stay-awake.sh --mode timed --duration-minutes 540
+sh macos/stay-awake.sh --mode timed --duration-minutes 720
+sh macos/stay-awake.sh --mode disable
+sh macos/stay-awake.sh --mode always
+sh macos/stay-awake.sh --language ar
+sh macos/stay-awake.sh --language en
 ```
 
-`Ctrl+C`.  
-`screen`, `sleep`, `idle`, `caffeinate -i -s`, `pmset displaysleepnow`.  
-`shutdown`, `logout`, `hibernate`, `clamshell`, `lid`, `external monitor`, `external power`, `keyboard`, `screen brightness`, `keyboard backlight`, `remote` ليست مغطاة كاملة.  
+`Ctrl+C`.
+`screen`, `sleep`, `idle`, `caffeinate -i -s`, `pmset displaysleepnow`.
+`shutdown`, `logout`, `hibernate`, `clamshell`, `lid`, `external monitor`, `external power`, `keyboard`, `screen brightness`, `keyboard backlight`, `remote`, `FontFamily`, `FontSize`, `IconChoice` ليست مغطاة كاملة.
+**Menu bar + preferences + icons + fonts + shutdown inhibit need native app.**
 
 `lid closed` experimental:
 
@@ -400,9 +446,9 @@ sh macos/stay-awake.sh
 sudo sh macos/stay-awake-lid-closed.sh
 ```
 
-يتطلب `root`, `pmset -a disablesleep 1`, restore `SleepDisabled`, `original`.  
-**بعض Mac تحتاج `external power` + `external display` + `external keyboard` + `external mouse` لـ clamshell.**  
-**منع الإغلاق على macOS غير مضمون.**  
+يتطلب `root`, `pmset -a disablesleep 1`, restore `SleepDisabled`, `original`.
+**بعض Mac تحتاج `external power` + `external display` + `external keyboard` + `external mouse` لـ clamshell.**
+**منع الإغلاق على macOS غير مضمون.**
 **شغّل `macos/stay-awake.sh` من terminal مستقل لإطفاء الشاشة + no idle sleep.**
 
 ### Packaging + stores
@@ -438,7 +484,7 @@ busctl --user get-property org.gnome.Mutter.DisplayConfig /org/gnome/Mutter/Disp
 
 - `PowerSaveMode` supported?
 - `Mutter` backend?
-- `screen-mode=screen-off`.
+- `screen-mode=screen-auto`, `screen-off`.
 - `external monitor`?
 - `screen` hardware?
 - `GNOME` `PowerSaveMode` resetting on idle event; الإضافة تعيد التطبيق.
@@ -522,9 +568,9 @@ gnome-extensions disable stay-awake@mostafayasserdev
 gnome-extensions uninstall stay-awake@mostafayasserdev
 ```
 
-`disable` يستعيد الحالة. `uninstall` بعد `disable`.  
-لا نحذف `~/.cache/stay-awake/recovery.json` قبل التأكد من الاسترجاع.  
-لا نحذف `systemd` inhibitor يخص apps أخرى.  
+`disable` يستعيد الحالة. `uninstall` بعد `disable`.
+لا نحذف `~/.cache/stay-awake/recovery.json` قبل التأكد من الاسترجاع.
+لا نحذف `systemd` inhibitor يخص apps أخرى.
 لا نستخدم `killall`, `pkill -9`, `systemctl reboot`, `systemctl poweroff`, `systemctl suspend`, `systemctl hibernate`, `systemctl restart`, `systemctl stop`, `systemctl kill`, `journalctl --vacuum`, `dconf reset -f`, `gsettings reset-recursively`, `rm -rf ~/.config/dconf`, `rm -rf ~/.local/share/gnome-shell`, `chmod`, `chown`, `sudo`, `root` على إعدادات غير مرتبطة.
 
 ---
@@ -548,7 +594,7 @@ make pack
 make clean
 ```
 
-Unit + smoke testing checklist, plus [docs/OS-COMPARISON.md](docs/OS-COMPARISON.md), [docs/CALCULATIONS.md](docs/CALCULATIONS.md), [docs/PUBLISHING.md](docs/PUBLISHING.md).  
+Unit + smoke testing checklist, plus [docs/OS-COMPARISON.md](docs/OS-COMPARISON.md), [docs/CALCULATIONS.md](docs/CALCULATIONS.md), [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 Actually run in an isolated GNOME Shell session:
 
@@ -610,7 +656,7 @@ lid original while enabled? originals saved and restored on disable
 - **Package:** `dist/stay-awake@mostafayasserdev.shell-extension.zip`.
 - **GitHub Release:** `gh release create v0.1.0 ...`.
 - **GNOME Shell Extensions:** `https://extensions.gnome.org/upload/`.
-- **Current policy:** check `https://gjs.guide/extensions/review-guidelines/review-guidelines.html`; GNOME currently says **Extensions must not be AI-generated**; AI can be a development aid only if submitter can review, explain, test, justify. 
+- **Current policy:** check `https://gjs.guide/extensions/review-guidelines/review-guidelines.html`; GNOME currently says **Extensions must not be AI-generated**; AI can be a development aid only if submitter can review, explain, test, justify.
 - **Other Linux:** Flathub app, Snap, PPA, COPR, AUR, RPM, `.deb`, NixOS, openSUSE, distro packages, `GNOME Extensions`, `GitHub`, `release`, `package`, `store`, `review`, `sign`, `maintain`, `version`, `update`, `security`, `privacy`, `license`, `contact`, `support`, `bugs`, `docs`, `screenshots`, `translation`, `i18n`, `a11y`, `testing`, `CI`, `CD`, `reproducible`, `release`, `semver`, `calver`, `version`, `tag`, `branch`, `PR`, `issue`, `fork`, `clone`, `build`, `install`, `uninstall`, `upgrade`, `rollback`, `backup`, `restore`, `snapshot`, `recover`, `cache`, `tmp`, `log`, `journal`, `system`, `session`, `user`, `admin`, `root`, `sudo`, `polkit`, `permissions`, `sandbox`, `confinement`, `policy`, `security`, `safety`, `thermal`, `battery`, `charger`, `screen`, `keyboard`, `lid`, `network`, `remote`, `assistant`, `OpenCode`, `Telegram`, `GSConnect`, `GNOME`, `Mutter`, `systemd`, `logind`, `D-Bus`, `GSettings`, `GJS`, `Shell`, `Extension`, `QuickSettings`, `Indicator`, `Toggle`, `ScreenOff`, `NoSleep`, `NoShutdown`, `KeepRunning`, `StayAwake`, `Name`, `Attribution`, `Contact`, `Channel`, `Telegram`, `GitHub`, `License`, `MIT`, `Copyright`, `Mostafa Yasser`, `mostafaYasserDev`, `المعلم رشدان`, `ابق مستيقظاً`, `Stay awake`.
 - **Windows stores:** `winget`, `Chocolatey`, `Scoop`, `Microsoft Store`, `MSIX`, `MSI`, `EXE`, `winget`, `Partner Center`, `signing`, `review`, `not full app`.
 - **macOS stores:** `Homebrew`, `Homebrew Cask`, `Homebrew Formula`, `Mac App Store`, `notarization`, `codesign`, `Apple Developer`, `review`, `not full app`.
@@ -620,17 +666,17 @@ lid original while enabled? originals saved and restored on disable
 
 ## 14. صنعها
 
-**صنع المعلم رشدان**، بإشرافك أنت.  
-**Made by المعلم رشدان**, created under user supervision.  
-**Created by المعلم رشدان under user supervision.**
+**صنع المعلم رشدان**، بإشراف م. مصطفى ياسر.
+**Made by المعلم رشدان**, created under the supervision of **M. Mostafa Yasser**.
+**Created by المعلم رشدان under the supervision of M. Mostafa Yasser.**
 
-- **المستخدم / Supervisor:** Mostafa Yasser — `mostafaYasserDev`.
-- **Contact link:** [تواصل مع المعلم رشدان](https://t.me/almoaledrashdan_bot?start=feedback)  
+- **المشرف / Supervisor:** م. مصطفى ياسر / M. Mostafa Yasser — `mostafaYasserDev`.
+- **Contact link:** [تواصل مع المعلم رشدان](https://t.me/almoaledrashdan_bot?start=feedback)
   `https://t.me/almoaledrashdan_bot?start=feedback`
-- **Telegram channel:** [قناتك على تليجرام](https://t.me/mostafaYasserDev)  
+- **Telegram channel:** [قناتك على تليجرام](https://t.me/mostafaYasserDev)
   `https://t.me/mostafaYasserDev`
 - **GitHub:** [mostafaYasserDev](https://github.com/mostafaYasserDev)
 - **Project:** `https://github.com/mostafaYasserDev/stay-awake`
 
-**License:** MIT, see [LICENSE](LICENSE).  
+**License:** MIT, see [LICENSE](LICENSE).
 **No warranty.** الـ inhibitor يمنع طلبات النوم/الإغلاق العادية، لكنه لا يضمن سلامة العتاد أو البطارية أو الحرارة. لا تترك جهازًا شغالًا داخل شنطة معزولة.

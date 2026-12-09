@@ -1,8 +1,8 @@
 # فروقات أنظمة التشغيل
 
-هذا المستند يوضح ما تم تنفيذه فعليًا في هذه النسخة، وما هو تجريبي، وما لا يمكن ضمانه في كل نظام.  
-الهدف المشترك: **الشاشة مطفية، العمل يظل شغالًا، لا `sleep`، والإلغاء يسترجع الحالة.**  
-القيود المشتركة: **لا يمكن منع نفاد البطارية، الإغلاق القسري، الحماية الحرارية، أو فشل العتاد.**  
+هذا المستند يوضح ما تم تنفيذه فعليًا في هذه النسخة، وما هو تجريبي، وما لا يمكن ضمانه في كل نظام.
+الهدف المشترك: **الشاشة مطفية، العمل يظل شغالًا، لا `sleep`، والإلغاء يسترجع الحالة.**
+القيود المشتركة: **لا يمكن منع نفاد البطارية، الإغلاق القسري، الحماية الحرارية، أو فشل العتاد.**
 السلامة في الشنطة تحتاج شاحن إن لزم، تهوية، وعدم تدفئة الجهاز داخل قماش مغلق.
 
 ---
@@ -20,9 +20,12 @@
   - `shutdown`
   - `handle-lid-switch`
   - `handle-power-key`
+  - `handle-reboot-key`
   - `handle-suspend-key`
   - `handle-hibernate-key`
-- `screen` `PowerSaveMode=META_POWER_SAVE_OFF = 3`.
+- `screen-off` `PowerSaveMode=META_POWER_SAVE_OFF = 3`.
+- `screen-on` `PowerSaveMode=META_POWER_SAVE_ON = 0`.
+- `screen-auto`, `unchanged` لا نغير `PowerSaveMode`.
 - `keyboard` `org.gnome.SettingsDaemon.Power.Keyboard.Brightness=0`, مع حفظ واسترجاع السطوع.
 - حفظ واسترجاع:
   - `sleep-inactive-ac-type`
@@ -33,13 +36,16 @@
 - ضبط `lid-close-ac-action=nothing`.
 - ضبط `lid-close-battery-action=nothing`.
 - `screen-mode`:
+  - `screen-auto` **الافتراضي**: عمل طبيعي؛ الشاشة تطفئ عند الخمول/غلق الغطاء وتنير عند الفتح؛ لا نوم.
   - `screen-off` `PowerSaveMode=OFF`, keyboard backlight إن كان مفعّلًا.
   - `screen-on` `PowerSaveMode=ON`, `idle`.
   - `unchanged`.
 - `mode=always` / `mode=timed`, `duration-minutes`, `show-panel-icon`.
-- إعادة تطبيق `PowerSaveMode` عند `PowerSaveMode` أو `WakeUpScreen`.
+- `language=system` / `ar` / `en`, Arabic RTL.
+- `font-family`, `font-size`, `icon-choice`.
+- `screen-off` / `screen-on` إعادة تطبيق `PowerSaveMode`; `screen-auto` لا يفرض شاشة لكنه يزامن keyboard backlight.
 - `screen lock` لا يُعطل؛ الشاشة يمكن أن تكون مطفية والجلسة مقفولة.
-- `idle` inhibitor مفعّل فقط في `screen-on`; في `screen-off` لا نمنع إطفاء الشاشة.
+- `idle` inhibitor مفعّل فقط في `screen-on`; في `screen-auto`, `screen-off`, `unchanged` لا نمنع إطفاء الشاشة.
 - `recovery` في `~/.cache/stay-awake/recovery.json`.
 - `original state` يُستعاد عند `disable`, `cancel`, `timeout` الداخلي إن وُجد، فشل التفعيل، `Extension.disable`.
 - `PowerSaveMode` يستعيد القيمة السابقة، وليس يفترض `ON=0`.
@@ -66,7 +72,7 @@
 
 ### الإعدادات الأصلية الشائعة
 
-قد تكون القيم الأصلية `suspend`, `shutdown`, `hibernate`, `nothing`, `blank`, `logout`, `interactive`.  
+قد تكون القيم الأصلية `suspend`, `shutdown`, `hibernate`, `nothing`, `blank`, `logout`, `interactive`.
 نحفظ القيمة ونسترجعها دون افتراض أنها `suspend`.
 
 ### `lid closed`
@@ -112,12 +118,12 @@
 
 ### توزيعات Linux الأخرى
 
-المشروع **ليس** إضافة عامة لكل Linux.  
-`GNOME Shell` فقط، والشاشة المطفية تختلف بالـ `backend`؛ `Wayland` أفضل للاختبار.  
-`X11`, `Wayland`, `Xorg`, `Mutter`, `GNOME Shell`, `GJS`, `Gio`, `GSettings`, `systemd-logind`, `elogind`, `OpenRC`, `runit`, `s6`, `SysV`, `Wayland` تختلف.  
-`systemd-inhibit` ليس متاحًا في كل توزيعة؛ عند `elogind` قد يوجد `elogind-inhibit`.  
-`systemd-inhibit` + `xset dpms force off` لـ X11 لا يكفي وحده في كل GNOME؛ نستخدم `Mutter`.  
-`Sway` `swaymsg output * dpms off`, `Hyprland` `hyprctl dispatch dpms off`, `KDE` `org.freedesktop.ScreenSaver`, `qdbus`, `kscreen-doctor`, `xrandr`، وغيرها يحتاج نسخة منفصلة.  
+المشروع **ليس** إضافة عامة لكل Linux.
+`GNOME Shell` فقط، والشاشة المطفية تختلف بالـ `backend`؛ `Wayland` أفضل للاختبار.
+`X11`, `Wayland`, `Xorg`, `Mutter`, `GNOME Shell`, `GJS`, `Gio`, `GSettings`, `systemd-logind`, `elogind`, `OpenRC`, `runit`, `s6`, `SysV`, `Wayland` تختلف.
+`systemd-inhibit` ليس متاحًا في كل توزيعة؛ عند `elogind` قد يوجد `elogind-inhibit`.
+`systemd-inhibit` + `xset dpms force off` لـ X11 لا يكفي وحده في كل GNOME؛ نستخدم `Mutter`.
+`Sway` `swaymsg output * dpms off`, `Hyprland` `hyprctl dispatch dpms off`, `KDE` `org.freedesktop.ScreenSaver`, `qdbus`, `kscreen-doctor`, `xrandr`، وغيرها يحتاج نسخة منفصلة.
 توزيعات `Ubuntu`, `Fedora`, `Arch`, `Debian`, `Mint`, `Pop!_OS`, `openSUSE`, `NixOS`, `Flatpak`, `Snap`, `AppImage`, `Flatpak sandbox`, `Snap confinement`, `SELinux`, `AppArmor`, `polkit`, `sudo`, `doas`, `root`, `Wayland`, `X11` قد تضيف فروقات.
 
 **الأوامر البديلة في بيئات أخرى (خطة، غير منفذة في هذا repo):**
@@ -129,7 +135,7 @@ swaymsg 'output * dpms off'
 hyprctl dispatch dpms off
 ```
 
-الاسترجاع يختلف: `xset dpms force on`, `swaymsg output * dpms on`, `hyprctl dispatch dpms on`, `qdbus`, `kscreen-doctor`, `powerprofilesctl`, `gsettings`.  
+الاسترجاع يختلف: `xset dpms force on`, `swaymsg output * dpms on`, `hyprctl dispatch dpms on`, `qdbus`, `kscreen-doctor`, `powerprofilesctl`, `gsettings`.
 لا تشغل هذه الأوامر دون نسخة مناسبة وbackup.
 
 ---
@@ -141,12 +147,17 @@ hyprctl dispatch dpms off
 `windows/StayAwake.ps1` + `windows/stay-awake.cmd`, **experimental، غير مختبر على Windows.**
 
 - `SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)`.
-- لا `ES_DISPLAY_REQUIRED`؛ الشاشة يمكن أن تطفئ.
-- `SendMessage(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, 2)`.
+- `ScreenMode=screen-auto` **الافتراضي**; `screen-off`, `screen-on`, `unchanged`.
+- `ES_DISPLAY_REQUIRED` فقط في `screen-on`; في `screen-auto` الشاشة تطفئ/تنير عاديًا، وفي `screen-off` تُطفأ.
+- `SendMessage(HWND_BROADCAST, WM_SYSCOMMAND, SC_MONITORPOWER, 2)` فقط `screen-off`؛ `screen-auto` لا يفرض.
 - `PowerSaveMode` في GNOME لا ينطبق؛ المسار `SC_MONITORPOWER`.
+- `DurationMode=always` / `timed` / `disable`; `DurationMinutes`; quick 3/6/9/12h + Disable.
 - `Ctrl+C` يشغّل `finally`.
 - `SetThreadExecutionState(ES_CONTINUOUS)` عند الإلغاء.
-- `screen off` تُعاد كل 5 ثوانٍ.
+- `screen off` تُعاد كل 5 ثوانٍ في `screen-off`.
+- `Language=system` / `ar` / `en`, Arabic output + English output; Console RTL depends Windows terminal.
+- `FontFamily`, `FontSize`, `SetCurrentConsoleFontEx`, `GetCurrentConsoleFontEx`, `IBM Plex Sans Arabic`, restore console font.
+- `IconChoice` + native tray icons not in PowerShell script.
 - `-PreventLidSleep` اختياري:
   - يقرأ `SUB_BUTTONS LIDACTION` `AC/DC`.
   - يضبط `LIDACTION=0`.
@@ -158,7 +169,7 @@ hyprctl dispatch dpms off
 - `hybrid sleep`, `Fast Startup`, `Modern Standby`, `S0 low power idle`, `S3`, `S4`, `S5`, `Connected Standby`, `Doze`, `Sleep`, `Hibernate`, `Shutdown`, `Reboot`, `Logoff`, `Lock`, `Switch user`, `Remote Desktop`, `RDP`, `SSH`, `OpenSSH`, `WinRM`, `Telegram`, `OpenCode` تختلف.
 - `SetThreadExecutionState(ES_SYSTEM_REQUIRED)` يمنع idle sleep، ولا يمنع `shutdown`, `logoff`, `hibernate`, `modern standby` في كل الحالات.
 - `ES_AWAYMODE_REQUIRED` **غير** مستخدم؛ قد يبقي النظام يستجيب لكنه ليس إطفاء شاشة + no-sleep فقط.
-- `ES_DISPLAY_REQUIRED` **غير** مستخدم لأننا نريد الشاشة مطفية.
+- `ES_DISPLAY_REQUIRED` مستخدم فقط في `screen-on`; في `screen-auto`, `screen-off`, `unchanged` الشاشة لا تُجبر بـ `ES_DISPLAY_REQUIRED`.
 - `ShutdownBlockReasonCreate`, `ShutdownBlockReasonDestroy`, `WM_QUERYENDSESSION`, `WM_ENDSESSION`, `SetConsoleCtrlHandler`, `CTRL_SHUTDOWN_EVENT`, `CTRL_LOGOFF_EVENT`, `CTRL_CLOSE_EVENT`, `CTRL_C_EVENT`, `CTRL_BREAK_EVENT`, `BlockInput`, `ExitWindowsEx`, `InitiateShutdown`, `shutdown.exe /a`, `shutdown.exe /s`, `shutdown.exe /r`, `shutdown.exe /f`, `systemctl`, `ShutdownBlockReason` لم تُضَف.
 - **منع الإغلاق الكامل على Windows يحتاج تطبيق tray/WinForms أو WinUI يرد على `WM_QUERYENDSESSION` بإرجاع `FALSE`, ويُظهر `ShutdownBlockReasonCreate`, ولا يمكن لسكريبت PowerShell بسيط ضمانه.**
 - المستخدم لا يمكنه منع `shutdown /f`, hardware reset, power loss, `kernel`, `BSOD`, `force shutdown`, thermal, battery critical إلا بحلول منفصلة.
@@ -181,9 +192,15 @@ hyprctl dispatch dpms off
 - `caffeinate -i -s`.
 - `caffeinate -i` يمنع idle system sleep.
 - `caffeinate -s` يمنع system sleep على AC في macOS.
-- `caffeinate -d` **غير** مستخدم لأننا نريد display sleep.
-- `pmset displaysleepnow`.
-- `screen off` تُعاد كل 5 ثوانٍ.
+- `ScreenMode=screen-auto` **الافتراضي**; `screen-off`, `screen-on`, `unchanged`.
+- `screen-auto` `caffeinate -i -s`, لا `-d`, لا `pmset displaysleepnow`; الشاشة تطفئ/تنير عاديًا.
+- `screen-on` يضيف `caffeinate -d` لمنع display idle; `screen-off` `pmset displaysleepnow`; `unchanged` لا نغير.
+- `caffeinate -d` **فقط** `screen-on`; `screen-auto`, `screen-off`, `unchanged` لا تمنع display idle.
+- `pmset displaysleepnow` `screen-off`.
+- `screen off` تُعاد كل 5 ثوانٍ في `screen-off`.
+- `DurationMode=always` / `timed` / `disable`; `DurationMinutes`; quick 3/6/9/12h + Disable.
+- `Language=system` / `ar` / `en`.
+- `Ctrl+C` `trap`.
 - `Ctrl+C` `trap`.
 - `caffeinate` `PID` `kill`, `wait`.
 - `caffeinate -t`, `caffeinate -w`, `caffeinate -m`, `caffeinate -u`, `caffeinate -a`, `caffeinate -A`, `caffeinate -I`, `caffeinate -S` ليست مستخدمة.
